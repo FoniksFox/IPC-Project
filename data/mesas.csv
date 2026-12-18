@@ -1,0 +1,15 @@
+id;zona;capacidad;unibleCon;activa
+M1;INTERIOR;2;M2;true
+M2;INTERIOR;2;M1;true
+M3;INTERIOR;4;M4;true
+M4;INTERIOR;4;M3;true
+M5;INTERIOR;6;;true
+M6;INTERIOR;4;M7;true
+M7;INTERIOR;4;M6;true
+M8;INTERIOR;8;;true
+T1;TERRACE;2;T2;true
+T2;TERRACE;2;T1;true
+T3;TERRACE;4;T4;true
+T4;TERRACE;4;T3;true
+T5;TERRACE;6;;true
+T6;TERRACE;4;;false
