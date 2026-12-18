@@ -172,3 +172,23 @@
     -fx-background-color: #f4f4f4;
     -fx-border-color: #dddddd;
 }
+
+/* Modo «Elegir mesa» */
+.choose-banner {
+    -fx-background-color: #222222;
+    -fx-padding: 10 14 10 14;
+}
+.choose-banner .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.table-tile.table-candidate {
+    -fx-border-color: #1b7a3a;
+    -fx-border-width: 3;
+    -fx-background-color: #e3f4e8;
+    -fx-text-fill: #0f4d24;
+    -fx-font-weight: bold;
+}
+.table-tile.table-not-candidate {
+    -fx-opacity: 0.45;
+}

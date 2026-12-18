@@ -62,6 +62,8 @@ public class PlanoSalaController {
     @FXML private FlowPane interiorPane;
     @FXML private FlowPane terracePane;
     @FXML private Label statusLabel;
+    @FXML private javafx.scene.layout.HBox chooseBanner;
+    @FXML private Label chooseLabel;
 
     @FXML private ListView<Reservation> reservationList;
     @FXML private Button assignButton;
@@ -81,6 +83,8 @@ public class PlanoSalaController {
     private List<DiningTable> tables = new ArrayList<>();
     private List<Reservation> reservations = new ArrayList<>();
     private DiningTable selectedTable;
+    /** Reserva a la que se está buscando mesa (modo «Elegir mesa»), o null. */
+    private Reservation choosingFor;
 
     @FXML
     private void initialize() {
@@ -94,6 +98,7 @@ public class PlanoSalaController {
 
         datePicker.valueProperty().addListener((obs, oldV, newV) -> {
             selectedTable = null;
+            choosingFor = null;
             refresh();
         });
         shiftGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
@@ -101,6 +106,7 @@ public class PlanoSalaController {
                 oldT.setSelected(true);   // siempre tiene que haber un turno elegido
             } else {
                 selectedTable = null;
+                choosingFor = null;
                 refresh();
             }
         });
@@ -186,6 +192,16 @@ public class PlanoSalaController {
             Button tile = createTile(t);
             (t.getZone() == DiningZone.TERRACE ? terracePane : interiorPane).getChildren().add(tile);
         }
+        chooseBanner.setVisible(choosingFor != null);
+        chooseBanner.setManaged(choosingFor != null);
+        if (choosingFor != null) {
+            long n = tables.stream().filter(t -> isCandidate(t, choosingFor)).count();
+            chooseLabel.setText("Elegir mesa para " + choosingFor.getCustomerName() + " · "
+                    + choosingFor.getPartySize() + " comensales · " + choosingFor.getTime() + "\n"
+                    + (n == 0 ? "No hay ninguna mesa libre con sitio suficiente."
+                              : n == 1 ? "1 mesa disponible, marcada en verde."
+                                       : n + " mesas disponibles, marcadas en verde."));
+        }
         showDetail();
         updateStatus();
     }
@@ -214,11 +230,22 @@ public class PlanoSalaController {
         if (!table.isActive()) {
             tile.getStyleClass().add("table-inactive");
         }
-        if (table == selectedTable) {
+        if (choosingFor != null) {
+            tile.getStyleClass().add(isCandidate(table, choosingFor) ? "table-candidate" : "table-not-candidate");
+            if (isCandidate(table, choosingFor)) {
+                tile.setText(tile.getText() + "\n✓ Disponible");
+            }
+        } else if (table == selectedTable) {
             tile.getStyleClass().add("table-selected");
         }
         tile.setTooltip(new Tooltip("Mesa " + table.getId() + " · " + state.label));
-        tile.setOnAction(e -> selectTable(table));
+        tile.setOnAction(e -> {
+            if (choosingFor != null) {
+                chooseTable(table);
+            } else {
+                selectTable(table);
+            }
+        });
         return tile;
     }
 
@@ -234,6 +261,11 @@ public class PlanoSalaController {
             return;
         }
         assignButton.setText(r.hasTable() ? "Cambiar de mesa" : "Asignar mesa");
+        if (choosingFor != null && choosingFor != r) {
+            choosingFor = r;          // se cambia la reserva para la que se busca mesa
+            refresh();
+            return;
+        }
         if (r.hasTable()) {
             DiningTable t = findTable(r.getTableId());
             if (t != null && t != selectedTable) {
@@ -299,12 +331,116 @@ public class PlanoSalaController {
 
     @FXML
     private void onAssign() {
-        // Se completa en el paso 4: «Elegir mesa» y «Aviso de conflicto».
-        Alert info = new Alert(Alert.AlertType.INFORMATION);
-        info.setTitle("Asignar mesa");
-        info.setHeaderText(null);
-        info.setContentText("La asignación de mesa se añade en el siguiente paso.");
-        info.showAndWait();
+        Reservation r = reservationList.getSelectionModel().getSelectedItem();
+        if (r == null) {
+            return;
+        }
+        choosingFor = r;
+        selectedTable = null;
+        refresh();
+    }
+
+    @FXML
+    private void onCancelChoose() {
+        choosingFor = null;
+        refresh();
+    }
+
+    /** Una mesa sirve si está activa, libre en el turno y tiene sitio para todos los comensales. */
+    boolean isCandidate(DiningTable t, Reservation r) {
+        return t.isActive()
+                && t.getCapacity() >= r.getPartySize()
+                && !t.getId().equals(r.getTableId())
+                && reservationsOfTable(t).isEmpty();
+    }
+
+    /**
+     * Mesas libres que sirven para la reserva, de mejor a peor:
+     * primero las de la zona pedida y, dentro de ellas, las más ajustadas al número de comensales.
+     */
+    List<DiningTable> suggestions(Reservation r) {
+        return tables.stream()
+                .filter(t -> isCandidate(t, r))
+                .sorted((a, b) -> {
+                    boolean za = a.getZone() == r.getPreferredZone();
+                    boolean zb = b.getZone() == r.getPreferredZone();
+                    if (za != zb) {
+                        return za ? -1 : 1;
+                    }
+                    return Integer.compare(a.getCapacity(), b.getCapacity());
+                })
+                .collect(Collectors.toList());
+    }
+
+    /** Pulsación sobre una mesa en el modo «Elegir mesa». */
+    private void chooseTable(DiningTable t) {
+        Reservation r = choosingFor;
+        if (!t.isActive()) {
+            showWarning("Mesa no disponible", "La mesa " + t.getId() + " está inactiva y no se puede asignar.");
+            return;
+        }
+        if (t.getId().equals(r.getTableId())) {
+            showWarning("Misma mesa", r.getCustomerName() + " ya tiene asignada la mesa " + t.getId() + ".");
+            return;
+        }
+        List<Reservation> own = reservationsOfTable(t);
+        if (!own.isEmpty()) {
+            showConflict(t, own.get(0), r);
+            return;
+        }
+        if (t.getCapacity() < r.getPartySize()) {
+            List<DiningTable> s = suggestions(r);
+            String alt = s.isEmpty() ? "No queda ninguna mesa libre con sitio suficiente en este turno."
+                    : "Mesas libres con sitio: " + s.stream().map(DiningTable::getId)
+                            .collect(Collectors.joining(", ")) + ".";
+            showWarning("Mesa demasiado pequeña", "La mesa " + t.getId() + " es para " + t.getCapacity()
+                    + " personas y la reserva es de " + r.getPartySize() + ".\n" + alt);
+            return;
+        }
+        assign(r, t);
+    }
+
+    /** «Aviso de conflicto»: la mesa ya está asignada. Propone hasta 3 mesas libres. */
+    private void showConflict(DiningTable t, Reservation other, Reservation r) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Aviso de conflicto");
+        alert.setHeaderText("La mesa " + t.getId() + " ya está asignada");
+        List<DiningTable> s = suggestions(r);
+        String text = "Asignada a: " + other.getCustomerName() + " · " + other.getTime()
+                + " · " + other.getPartySize() + " personas.";
+        text += s.isEmpty() ? "\n\nNo queda ninguna mesa libre con sitio para "
+                + r.getPartySize() + " personas en este turno."
+                : "\n\nMesas libres sugeridas para " + r.getCustomerName() + ":";
+        alert.setContentText(text);
+
+        alert.getButtonTypes().clear();
+        List<ButtonType> options = new ArrayList<>();
+        for (DiningTable sug : s.subList(0, Math.min(3, s.size()))) {
+            ButtonType bt = new ButtonType("Elegir " + sug.getId());
+            options.add(bt);
+            alert.getButtonTypes().add(bt);
+        }
+        alert.getButtonTypes().add(new ButtonType("Cancelar", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE));
+
+        Optional<ButtonType> res = alert.showAndWait();
+        if (res.isPresent() && options.contains(res.get())) {
+            assign(r, s.get(options.indexOf(res.get())));
+        }
+    }
+
+    private void assign(Reservation r, DiningTable t) {
+        String previous = r.getTableId();
+        r.setTableId(t.getId());
+        if (!saveReservations()) {
+            r.setTableId(previous);
+            return;
+        }
+        choosingFor = null;
+        selectedTable = t;
+        refresh();
+        reservationList.getSelectionModel().select(r);
+        statusLabel.setText("Mesa " + t.getId() + " asignada a " + r.getCustomerName()
+                + (previous == null ? "" : " (antes en " + previous + ")") + ".   " + statusLabel.getText());
     }
 
     @FXML
@@ -357,6 +493,14 @@ public class PlanoSalaController {
         alert.setHeaderText(null);
         Optional<ButtonType> res = alert.showAndWait();
         return res.isPresent() && res.get() == ButtonType.OK;
+    }
+
+    private void showWarning(String header, String content) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Elegir mesa");
+        alert.setHeaderText(header);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 
     private void showError(String header, String content) {

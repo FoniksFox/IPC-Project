@@ -60,6 +60,12 @@
     <center>
         <ScrollPane fitToWidth="true" styleClass="plan-scroll">
             <VBox spacing="12" styleClass="plan-area">
+                <!-- Aviso del modo «Elegir mesa» -->
+                <HBox fx:id="chooseBanner" styleClass="choose-banner" alignment="CENTER_LEFT" spacing="12"
+                      visible="false" managed="false">
+                    <Label fx:id="chooseLabel" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button text="Cancelar" onAction="#onCancelChoose" cancelButton="true" minWidth="-Infinity"/>
+                </HBox>
                 <Label text="Sala" styleClass="zone-title"/>
                 <FlowPane fx:id="interiorPane" hgap="16" vgap="16" styleClass="zone-pane"/>
                 <Label text="Terraza" styleClass="zone-title"/>
