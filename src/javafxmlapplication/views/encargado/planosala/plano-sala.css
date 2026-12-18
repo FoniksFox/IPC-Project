@@ -1,3 +1,174 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the floor plan view. */
+/* ===== Plano de sala (Parte 2) ===== */
+
+.plano-root {
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+    -fx-background-color: white;
+}
+
+/* Cabecera */
+.header {
+    -fx-background-color: #222222;
+    -fx-padding: 10 16 10 16;
+}
+.header-title {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+}
+.header-tab {
+    -fx-text-fill: #cccccc;
+}
+.header-tab-active {
+    -fx-text-fill: white;
+    -fx-border-color: transparent transparent white transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 0 0 2 0;
+}
+
+/* Barra secundaria gris */
+.toolbar {
+    -fx-background-color: #eeeeee;
+    -fx-border-color: transparent transparent #cccccc transparent;
+    -fx-padding: 8 16 8 16;
+}
+.shift-toggle {
+    -fx-background-color: white;
+    -fx-border-color: #999999;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-padding: 4 12 4 12;
+}
+.shift-toggle:selected {
+    -fx-background-color: #222222;
+    -fx-text-fill: white;
+    -fx-border-color: #222222;
+}
+.legend-chip {
+    -fx-min-width: 22px;
+    -fx-min-height: 22px;
+    -fx-alignment: center;
+    -fx-font-weight: bold;
+    -fx-border-width: 1;
+}
+
+/* Zonas */
+.plan-area {
+    -fx-padding: 16;
+    -fx-background-color: white;
+}
+.plan-scroll, .plan-scroll > .viewport {
+    -fx-background-color: white;
+}
+.zone-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.zone-pane {
+    -fx-padding: 14;
+    -fx-border-color: #bbbbbb;
+    -fx-border-width: 1;
+}
+.zone-terrace {
+    -fx-border-style: dashed;
+}
+
+/* Mesas: el estado se distingue por letra, borde y relleno, no solo por color */
+.table-tile {
+    -fx-pref-width: 112px;
+    -fx-pref-height: 80px;
+    -fx-border-width: 1.5;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-cursor: hand;
+    -fx-font-size: 12px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+.table-tile.table-large {
+    -fx-pref-width: 160px;
+}
+.table-free {
+    -fx-background-color: white;
+    -fx-border-color: #222222;
+    -fx-text-fill: #222222;
+}
+.table-reserved {
+    -fx-background-color: #dae8fc;
+    -fx-border-color: #3a6fb0;
+    -fx-border-style: segments(6, 4);
+    -fx-text-fill: #1f3f66;
+}
+.table-occupied {
+    -fx-background-color: linear-gradient(from 0px 0px to 10px 10px, repeat,
+                                          #bbbbbb 0%, #bbbbbb 25%, #eeeeee 25%, #eeeeee 50%);
+    -fx-border-color: #555555;
+    -fx-text-fill: #111111;
+}
+.table-conflict {
+    -fx-background-color: #fde2e2;
+    -fx-border-color: #b00020;
+    -fx-border-width: 3;
+    -fx-text-fill: #b00020;
+}
+.table-inactive {
+    -fx-opacity: 0.35;
+}
+.table-tile.table-selected {
+    -fx-border-color: black;
+    -fx-border-width: 3;
+}
+
+/* Panel derecho */
+.side-panel {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent transparent #cccccc;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 16;
+}
+.panel-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+.hint {
+    -fx-text-fill: #666666;
+}
+
+.status-bar {
+    -fx-background-color: #eeeeee;
+    -fx-border-color: #cccccc transparent transparent transparent;
+    -fx-padding: 4 16 4 16;
+}
+
+/* Panel: reservas del turno y detalle */
+.reservation-list {
+    -fx-border-color: #cccccc;
+    -fx-background-insets: 0;
+}
+.reservation-list .list-cell {
+    -fx-padding: 6 8 6 8;
+}
+.reservation-list .list-cell.no-table {
+    -fx-font-weight: bold;
+}
+.primary-button {
+    -fx-background-color: #222222;
+    -fx-text-fill: white;
+    -fx-background-radius: 0;
+    -fx-padding: 8;
+    -fx-font-weight: bold;
+}
+.primary-button:disabled {
+    -fx-opacity: 0.35;
+}
+.detail-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+.detail-reservation {
+    -fx-padding: 8;
+    -fx-background-color: #f4f4f4;
+    -fx-border-color: #dddddd;
+}

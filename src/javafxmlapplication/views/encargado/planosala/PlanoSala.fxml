@@ -1,8 +1,105 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/22.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="javafxmlapplication.views.encargado.planosala.PlanoSalaController"
-            stylesheets="@plano-sala.css"/>
+            stylesheets="@plano-sala.css"
+            styleClass="plano-root"
+            prefWidth="1100" prefHeight="700">
+
+    <top>
+        <VBox>
+            <!-- Cabecera -->
+            <HBox styleClass="header" alignment="CENTER_LEFT" spacing="24">
+                <Label text="Restaurante · Encargado de sala" styleClass="header-title"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Label text="Plano de sala" styleClass="header-tab, header-tab-active"/>
+            </HBox>
+
+            <!-- Barra secundaria: fecha, turno y leyenda -->
+            <HBox styleClass="toolbar" alignment="CENTER_LEFT" spacing="10">
+                <Label text="Fecha"/>
+                <DatePicker fx:id="datePicker" prefWidth="140"/>
+                <Label text="Turno">
+                    <HBox.margin><Insets left="12"/></HBox.margin>
+                </Label>
+                <fx:define>
+                    <ToggleGroup fx:id="shiftGroup"/>
+                </fx:define>
+                <ToggleButton fx:id="lunchToggle" text="Comida" toggleGroup="$shiftGroup" styleClass="shift-toggle" selected="true"/>
+                <ToggleButton fx:id="dinnerToggle" text="Cena" toggleGroup="$shiftGroup" styleClass="shift-toggle"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <!-- Leyenda: letra + estilo, no solo color -->
+                <Label text="L" styleClass="legend-chip, table-free"/>
+                <Label text="Libre"/>
+                <Label text="R" styleClass="legend-chip, table-reserved"/>
+                <Label text="Reservada"/>
+                <Label text="O" styleClass="legend-chip, table-occupied"/>
+                <Label text="Ocupada"/>
+                <Label text="C" styleClass="legend-chip, table-conflict"/>
+                <Label text="Conflicto"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="plan-scroll">
+            <VBox spacing="12" styleClass="plan-area">
+                <Label text="Sala" styleClass="zone-title"/>
+                <FlowPane fx:id="interiorPane" hgap="16" vgap="16" styleClass="zone-pane"/>
+                <Label text="Terraza" styleClass="zone-title"/>
+                <FlowPane fx:id="terracePane" hgap="16" vgap="16" styleClass="zone-pane, zone-terrace"/>
+            </VBox>
+        </ScrollPane>
+    </center>
+
+    <right>
+        <VBox fx:id="sidePanel" styleClass="side-panel" prefWidth="340" spacing="8">
+            <!-- Reservas del turno -->
+            <Label text="Reservas del turno" styleClass="panel-title"/>
+            <ListView fx:id="reservationList" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="120" styleClass="reservation-list"/>
+            <Button fx:id="assignButton" text="Asignar mesa" maxWidth="Infinity"
+                    styleClass="primary-button" onAction="#onAssign"/>
+
+            <Separator>
+                <VBox.margin><Insets top="8" bottom="4"/></VBox.margin>
+            </Separator>
+
+            <!-- Detalle de mesa -->
+            <Label text="Detalle de mesa" styleClass="panel-title"/>
+            <Label fx:id="sideHint" text="Selecciona una mesa del plano para ver su detalle." wrapText="true" styleClass="hint"/>
+            <VBox fx:id="detailBox" spacing="4" visible="false" managed="false">
+                <Label fx:id="detailTitle" styleClass="detail-title"/>
+                <Label fx:id="detailInfo" wrapText="true" minHeight="-Infinity"/>
+                <Label fx:id="detailReservation" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="detail-reservation"/>
+                <HBox spacing="6">
+                    <VBox.margin><Insets top="6"/></VBox.margin>
+                    <Button fx:id="arrivedButton" text="Marcar llegada" onAction="#onArrived" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="noShowButton" text="No presentado" onAction="#onNoShow" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                </HBox>
+                <Button fx:id="releaseButton" text="Liberar mesa" onAction="#onRelease" maxWidth="Infinity"/>
+            </VBox>
+        </VBox>
+    </right>
+
+    <bottom>
+        <HBox styleClass="status-bar">
+            <Label fx:id="statusLabel"/>
+        </HBox>
+    </bottom>
+</BorderPane>
