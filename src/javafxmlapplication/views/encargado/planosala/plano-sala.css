@@ -98,7 +98,6 @@
 .table-reserved {
     -fx-background-color: #dae8fc;
     -fx-border-color: #3a6fb0;
-    -fx-border-style: segments(6, 4);
     -fx-text-fill: #1f3f66;
 }
 .table-occupied {
@@ -182,12 +181,20 @@
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
+/* Mesas que se pueden elegir: borde discontinuo grueso (igual que en la leyenda) */
 .table-tile.table-candidate {
     -fx-border-color: #1b7a3a;
     -fx-border-width: 3;
+    -fx-border-style: segments(8, 5);
     -fx-background-color: #e3f4e8;
     -fx-text-fill: #0f4d24;
     -fx-font-weight: bold;
+}
+.legend-candidate {
+    -fx-border-color: #1b7a3a;
+    -fx-border-width: 2;
+    -fx-border-style: segments(4, 3);
+    -fx-background-color: #e3f4e8;
 }
 .table-tile.table-not-candidate {
     -fx-opacity: 0.45;
