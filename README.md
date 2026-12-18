@@ -47,4 +47,4 @@ Pantalla en `views/encargado/planosala/` (`PlanoSala.fxml`, `PlanoSalaController
 
 ## Uso de herramientas de IA
 
-- **Parte 2 (Maria Alegre):** se ha usado Claude (Anthropic) como asistente de programación en estas partes: `shared/model/DiningTable.java` y `shared/model/Reservation.java`, `data/CsvSupport.java`, `data/CsvTableRepository.java` y `data/CsvReservationRepository.java`, los ficheros de prueba de `data/` y todos los ficheros de `views/encargado/planosala/`. El diseño de la pantalla sigue el prototipo y los casos de uso de la entrega 2 del grupo. El código se ha revisado y probado en NetBeans.
+- **Parte 2:** se ha usado Claude como asistente de programación en estas partes: `shared/model/DiningTable.java` y `shared/model/Reservation.java`, `data/CsvSupport.java`, `data/CsvTableRepository.java` y `data/CsvReservationRepository.java`, los ficheros de prueba de `data/` y todos los ficheros de `views/encargado/planosala/`. El diseño de la pantalla sigue el prototipo y los casos de uso de la entrega 2 del grupo. El código se ha revisado y probado en NetBeans.
