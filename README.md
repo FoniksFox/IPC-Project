@@ -33,7 +33,7 @@ Los datos actuales son de prueba (18 de diciembre de 2026). Se sustituirán por 
 
 Pantalla en `views/encargado/planosala/` (`PlanoSala.fxml`, `PlanoSalaController.java` y `plano-sala.css`).
 
-**Cómo probarla:** mientras la ventana principal no enlace con las pantallas, se abre con el lanzador provisional `PruebaPlanoSala.java`. En NetBeans: clic derecho en el archivo › *Run File* (Mayús+F6).
+**Cómo probarla:** mientras la ventana principal no enlace con las pantallas, se abre con el lanzador provisional `PruebaPlanoSala.java`.
 
 **Qué hace:**
 
