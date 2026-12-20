@@ -26,7 +26,7 @@ public class WaitlistEntry {
     private WaitlistStatus status = WaitlistStatus.WAITING;
     /** Mesa ofrecida (por ejemplo "M5" o "M3+M4"); solo si el estado es OFFERED. */
     private String offeredTableId;
-    /** Momento en que se hizo la oferta; sirve para saber cuándo caduca. */
+    /** Última mesa ofrecida (por ejemplo "M5" o "M3+M4"). Con estado WAITING es la que rechazó o dejó caducar. */
     private LocalDateTime offeredAt;
 
     public WaitlistEntry() {
