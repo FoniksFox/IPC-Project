@@ -70,7 +70,6 @@ public class ReservasController {
     private final ReservationService reservas = new ReservationService(datos);
     private Snapshot foto;
 
-    @FXML
     private void initialize() {
         Pantallas.formatoFecha(fecha);
         LocalDateTime ahora = datos.now();
