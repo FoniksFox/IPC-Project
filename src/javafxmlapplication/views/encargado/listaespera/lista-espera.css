@@ -1,3 +1,5 @@
-@import url("../../../shared/ui/styles/common.css");
+@import url("../reservas/reservas.css");
 
-/* Styles specific to the waitlist view. */
+.table-row-cell.row-fits .text {
+    -fx-font-weight: bold;
+}

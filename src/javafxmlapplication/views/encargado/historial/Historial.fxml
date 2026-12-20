@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/22.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafxmlapplication.views.encargado.historial.HistorialController"
+            stylesheets="@historial.css"
+            styleClass="parte3-root"
+            prefWidth="1180" prefHeight="720">
+    <top>
+        <VBox>
+            <HBox styleClass="header" alignment="CENTER_LEFT" spacing="24">
+                <Label text="Restaurante · Encargado de sala" styleClass="header-title"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Label text="Reservas" styleClass="header-tab, header-tab-active" onMouseClicked="#volver"/>
+                <Label text="Lista de espera" styleClass="header-tab" onMouseClicked="#irListaEspera"/>
+            </HBox>
+            <HBox styleClass="toolbar" alignment="CENTER_LEFT" spacing="8">
+                <Button text="‹ Volver a la lista" styleClass="secondary-button" onAction="#volver"/>
+                <Label text="Historial de cliente" styleClass="panel-title">
+                    <HBox.margin><Insets left="10" right="10"/></HBox.margin>
+                </Label>
+                <Label text="Teléfono o código"/>
+                <TextField fx:id="buscar" prefWidth="180" onAction="#buscarPulsado"/>
+                <Button text="Buscar" styleClass="secondary-button" onAction="#buscarPulsado"/>
+                <Label text="Periodo">
+                    <HBox.margin><Insets left="10"/></HBox.margin>
+                </Label>
+                <ComboBox fx:id="periodo" prefWidth="150"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="12" styleClass="content">
+            <HBox fx:id="tarjeta" styleClass="customer-card" spacing="40">
+                <VBox><Label text="Cliente" styleClass="data-title"/><Label fx:id="cliente" styleClass="data-name"/></VBox>
+                <VBox><Label text="Teléfono" styleClass="data-title"/><Label fx:id="telefono"/></VBox>
+                <VBox><Label text="Correo" styleClass="data-title"/><Label fx:id="correo"/></VBox>
+                <VBox><Label text="Reservas" styleClass="data-title"/><Label fx:id="totales"/></VBox>
+            </HBox>
+            <Label fx:id="mensaje" styleClass="empty-message" wrapText="true"/>
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="No hay reservas en este periodo."/></placeholder>
+                <columns>
+                    <TableColumn fx:id="colFecha" text="Fecha" prefWidth="95"/>
+                    <TableColumn fx:id="colHora" text="Hora" prefWidth="60"/>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="75"/>
+                    <TableColumn fx:id="colPersonas" text="Pers." prefWidth="50"/>
+                    <TableColumn fx:id="colZona" text="Zona" prefWidth="85"/>
+                    <TableColumn fx:id="colMesa" text="Mesa" prefWidth="70"/>
+                    <TableColumn fx:id="colCanal" text="Canal" prefWidth="90"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
+                    <TableColumn fx:id="colNotas" text="Observaciones" prefWidth="250"/>
+                </columns>
+            </TableView>
+            <Label styleClass="hint" text="Solo consulta. Estados: Confirmada, Llegada, No presentado y Cancelada."/>
+        </VBox>
+    </center>
+</BorderPane>

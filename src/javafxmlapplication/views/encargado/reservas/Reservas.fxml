@@ -1,84 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import com.gluonhq.charm.glisten.control.ExpansionPanel?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.Menu?>
-<?import javafx.scene.control.MenuBar?>
-<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.SplitMenuButton?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
-   <top>
-      <MenuBar BorderPane.alignment="CENTER">
-        <menus>
-          <Menu mnemonicParsing="false" text="File">
-            <items>
-              <MenuItem mnemonicParsing="false" text="Close" />
-            </items>
-          </Menu>
-          <Menu mnemonicParsing="false" text="Edit">
-            <items>
-              <MenuItem mnemonicParsing="false" text="Delete" />
-            </items>
-          </Menu>
-          <Menu mnemonicParsing="false" text="Help">
-            <items>
-              <MenuItem mnemonicParsing="false" text="About" />
-            </items>
-          </Menu>
-        </menus>
-      </MenuBar>
-   </top>
-   <center>
-      <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
-         <children>
-            <HBox prefHeight="100.0" prefWidth="200.0">
-               <children>
-                  <Label text="Label" />
-                  <ExpansionPanel />
-                  <DatePicker />
-                  <Label text="Label" />
-                  <SplitMenuButton mnemonicParsing="false" text="SplitMenuButton">
-                    <items>
-                      <MenuItem mnemonicParsing="false" text="Action 1" />
-                      <MenuItem mnemonicParsing="false" text="Action 2" />
-                    </items>
-                  </SplitMenuButton>
-                  <TextField />
-                  <Label text="Label" />
-               </children>
+<BorderPane xmlns="http://javafx.com/javafx/22.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafxmlapplication.views.encargado.reservas.ReservasController"
+            stylesheets="@reservas.css"
+            styleClass="parte3-root"
+            prefWidth="1180" prefHeight="720">
+    <top>
+        <VBox>
+            <HBox styleClass="header" alignment="CENTER_LEFT" spacing="24">
+                <Label text="Restaurante · Encargado de sala" styleClass="header-title"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Label text="Reservas" styleClass="header-tab, header-tab-active"/>
+                <Label text="Lista de espera" styleClass="header-tab" onMouseClicked="#irListaEspera"/>
             </HBox>
-            <HBox prefHeight="100.0" prefWidth="200.0">
-               <children>
-                  <TableView prefHeight="200.0" prefWidth="200.0">
-                    <columns>
-                      <TableColumn prefWidth="75.0" text="C1" />
-                      <TableColumn prefWidth="75.0" text="C2" />
-                    </columns>
-                  </TableView>
-                  <VBox prefHeight="200.0" prefWidth="100.0">
-                     <children>
-                        <Button mnemonicParsing="false" text="Button" />
-                        <Button mnemonicParsing="false" text="Button" />
-                        <Button mnemonicParsing="false" text="Button" />
-                        <Separator prefWidth="200.0" />
-                        <ListView prefHeight="200.0" prefWidth="200.0" />
-                     </children>
-                  </VBox>
-               </children>
+            <HBox styleClass="toolbar" alignment="CENTER_LEFT" spacing="8">
+                <Label text="Día"/>
+                <DatePicker fx:id="fecha" prefWidth="130"/>
+                <Label text="Turno">
+                    <HBox.margin><Insets left="10"/></HBox.margin>
+                </Label>
+                <fx:define>
+                    <ToggleGroup fx:id="turno"/>
+                </fx:define>
+                <ToggleButton fx:id="comida" text="Comida" toggleGroup="$turno" styleClass="shift-toggle"/>
+                <ToggleButton fx:id="cena" text="Cena" toggleGroup="$turno" styleClass="shift-toggle"/>
+                <TextField fx:id="buscar" promptText="Buscar por teléfono o código" prefWidth="240">
+                    <HBox.margin><Insets left="10"/></HBox.margin>
+                </TextField>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Label fx:id="resumen" styleClass="summary"/>
             </HBox>
-         </children>
-      </VBox>
-   </center>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="8" styleClass="content">
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="No hay reservas para este día y turno."/></placeholder>
+                <columns>
+                    <TableColumn fx:id="colHora" text="Hora" prefWidth="50"/>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="65"/>
+                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="140"/>
+                    <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="100"/>
+                    <TableColumn fx:id="colPersonas" text="Pers." prefWidth="45"/>
+                    <TableColumn fx:id="colZona" text="Zona" prefWidth="75"/>
+                    <TableColumn fx:id="colMesa" text="Mesa" prefWidth="70" styleClass="col-mesa"/>
+                    <TableColumn fx:id="colCanal" text="Canal" prefWidth="85"/>
+                    <TableColumn fx:id="colSenal" text="Señal" prefWidth="70"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="160"/>
+                </columns>
+            </TableView>
+            <Label styleClass="hint" wrapText="true"
+                   text="Doble clic o Intro en una reserva para verla o modificarla. La llegada y el no presentado se marcan desde «Ver y modificar reserva»."/>
+        </VBox>
+    </center>
+    <right>
+        <VBox styleClass="side-panel" prefWidth="250" spacing="8">
+            <Button text="+ Añadir reserva" maxWidth="Infinity" styleClass="primary-button" onAction="#anadir"/>
+            <Button fx:id="btnVer" text="Ver y modificar" maxWidth="Infinity" styleClass="secondary-button" onAction="#ver"/>
+            <Button fx:id="btnCancelar" text="Cancelar reserva" maxWidth="Infinity" styleClass="secondary-button" onAction="#cancelar"/>
+            <Button fx:id="btnHistorial" text="Historial cliente" maxWidth="Infinity" styleClass="secondary-button" onAction="#historial"/>
+            <Label fx:id="ayudaSeleccion" text="Se activan al seleccionar una reserva de la tabla." wrapText="true" styleClass="hint"/>
+            <Separator>
+                <VBox.margin><Insets top="6" bottom="2"/></VBox.margin>
+            </Separator>
+            <Label text="Reservas por hora" styleClass="panel-title"/>
+            <VBox fx:id="porHora" spacing="4"/>
+        </VBox>
+    </right>
+    <bottom>
+        <HBox styleClass="status-bar">
+            <Label fx:id="estadoBarra"/>
+        </HBox>
+    </bottom>
 </BorderPane>

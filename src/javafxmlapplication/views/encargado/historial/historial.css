@@ -1,0 +1,17 @@
+@import url("../reservas/reservas.css");
+
+.customer-card {
+    -fx-border-color: #cccccc;
+    -fx-padding: 12 16 12 16;
+}
+.data-title {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+.data-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+.empty-message {
+    -fx-text-fill: #555555;
+}
