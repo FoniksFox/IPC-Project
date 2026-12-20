@@ -69,7 +69,6 @@ public class ListaEsperaController {
     private String mesaLiberada;
     private String motivo;
 
-    @FXML
     private void initialize() {
         Pantallas.formatoFecha(fecha);
         fecha.setValue(datos.now().toLocalDate());
@@ -80,7 +79,7 @@ public class ListaEsperaController {
         }
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         colNumero.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(tabla.getItems().indexOf(c.getValue()) + 1));
-        colCabe.setCellValueFactory(c -> new ReadOnlyStringWrapper(cabe(c.getValue()) ? "★" : ""));
+        colCabe.setCellValueFactory(c -> new ReadOnlyStringWrapper(cabe(c.getValue()) ? "*" : ""));
         colNombre.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getCustomerName()));
         colTelefono.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.telefono(c.getValue().getPhone())));
         colPersonas.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getPartySize()));
