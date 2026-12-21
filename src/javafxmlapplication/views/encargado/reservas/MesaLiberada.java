@@ -47,7 +47,8 @@ public final class MesaLiberada {
                         : " solicitudes en la lista de espera que caben") + " en las mesas libres.",
                 "Ver la lista de espera", "Ahora no");
         if (ir) {
-            Pantallas.<ListaEsperaController>ir(origen, Pantallas.LISTA_ESPERA, c -> c.mostrar(dia, hora, mesa, motivo, null));
+            Pantallas.<ListaEsperaController>irEnMarcoEncargado(
+                    origen, Pantallas.LISTA_ESPERA, c -> c.mostrar(dia, hora, mesa, motivo, null));
         }
     }
 }

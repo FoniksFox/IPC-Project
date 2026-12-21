@@ -6,6 +6,7 @@
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -47,17 +48,17 @@
             <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
                 <placeholder><Label text="No hay reservas para este día y turno." /></placeholder>
                 <columns>
-                    <TableColumn fx:id="colHora" prefWidth="50" text="Hora" />
-                    <TableColumn fx:id="colCodigo" prefWidth="65" text="Código" />
-                    <TableColumn fx:id="colDia" prefWidth="90" text="Día" />
-                    <TableColumn fx:id="colNombre" prefWidth="140" text="Nombre" />
-                    <TableColumn fx:id="colTelefono" prefWidth="100" text="Teléfono" />
-                    <TableColumn fx:id="colPersonas" prefWidth="45" text="Pers." />
-                    <TableColumn fx:id="colZona" prefWidth="75" text="Zona" />
-                    <TableColumn fx:id="colMesa" prefWidth="70" styleClass="col-mesa" text="Mesa" />
-                    <TableColumn fx:id="colCanal" prefWidth="85" text="Canal" />
-                    <TableColumn fx:id="colSenal" prefWidth="70" text="Señal" />
-                    <TableColumn fx:id="colEstado" prefWidth="160" text="Estado" />
+                    <TableColumn fx:id="colHora" minWidth="44" prefWidth="52" text="Hora" />
+                    <TableColumn fx:id="colCodigo" minWidth="52" prefWidth="62" text="Código" />
+                    <TableColumn fx:id="colDia" minWidth="60" prefWidth="76" text="Día" />
+                    <TableColumn fx:id="colNombre" minWidth="90" prefWidth="126" text="Nombre" />
+                    <TableColumn fx:id="colTelefono" minWidth="78" prefWidth="92" text="Teléfono" />
+                    <TableColumn fx:id="colPersonas" minWidth="38" prefWidth="45" text="Pers." />
+                    <TableColumn fx:id="colZona" minWidth="50" prefWidth="64" text="Zona" />
+                    <TableColumn fx:id="colMesa" minWidth="50" prefWidth="65" styleClass="col-mesa" text="Mesa" />
+                    <TableColumn fx:id="colCanal" minWidth="55" prefWidth="68" text="Canal" />
+                    <TableColumn fx:id="colSenal" minWidth="50" prefWidth="60" text="Señal" />
+                    <TableColumn fx:id="colEstado" minWidth="95" prefWidth="135" text="Estado" />
                 </columns>
             </TableView>
             <Label styleClass="hint" text="Doble clic o Intro en una reserva para verla o modificarla. La llegada y el no presentado se marcan desde «Ver y modificar reserva»." wrapText="true" />
@@ -74,7 +75,11 @@
                 <VBox.margin><Insets bottom="2" top="6" /></VBox.margin>
             </Separator>
             <Label styleClass="panel-title" text="Reservas por hora" />
-            <VBox fx:id="porHora" spacing="4" />
+            <ScrollPane fitToWidth="true" minHeight="80" styleClass="hour-summary-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox fx:id="porHora" spacing="4" fillWidth="true" />
+                </content>
+            </ScrollPane>
         </VBox>
     </right>
     <bottom>

@@ -390,7 +390,8 @@ public class ReservasController {
     private void historial() {
         Reservation r = seleccionada();
         if (r != null) {
-            Pantallas.<HistorialController>ir(tabla, Pantallas.HISTORIAL, c -> c.buscar(r.getPhone()));
+            Pantallas.<HistorialController>irEnMarcoEncargado(
+                    tabla, Pantallas.HISTORIAL, c -> c.buscar(r.getPhone()));
         }
     }
 
