@@ -53,7 +53,7 @@
     </top>
 
     <center>
-        <ScrollPane fitToWidth="true" styleClass="plan-scroll">
+        <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="plan-scroll">
             <VBox spacing="12" styleClass="plan-area">
                 <!-- Aviso del modo «Elegir mesa» -->
                 <HBox fx:id="chooseBanner" styleClass="choose-banner" alignment="CENTER_LEFT" spacing="12"

@@ -11,7 +11,7 @@ public class InicioController {
     private void openCustomer(ActionEvent event) throws IOException {
         AppNavigation.show(event,
                 "/javafxmlapplication/views/cliente/inicio/InicioCliente.fxml",
-                "Reservas - Cliente", 390.0, 844.0);
+                "Reservas - Cliente", 430.0, 844.0);
     }
 
     @FXML

@@ -21,7 +21,7 @@
             fx:controller="javafxmlapplication.views.cliente.reserva.ReservaClienteController"
             stylesheets="@reserva-cliente.css"
             styleClass="cliente-root"
-            prefWidth="390" prefHeight="844">
+            prefWidth="430" prefHeight="844">
     <top>
         <StackPane styleClass="top-bar">
             <Label fx:id="titleLabel" text="Reservar" styleClass="top-title"/>
@@ -50,11 +50,11 @@
                     <GridPane.margin><Insets top="18"/></GridPane.margin>
                     <VBox spacing="6">
                         <Label text="Hora" styleClass="field-label"/>
-                        <ComboBox fx:id="hourCombo" prefWidth="72"/>
+                        <ComboBox fx:id="hourCombo" prefWidth="82"/>
                     </VBox>
                     <VBox spacing="6">
                         <Label text="Minutos" styleClass="field-label"/>
-                        <ComboBox fx:id="minuteCombo" prefWidth="72"/>
+                        <ComboBox fx:id="minuteCombo" prefWidth="82"/>
                     </VBox>
                 </HBox>
                 <VBox fx:id="zoneBox" spacing="7" styleClass="frame"

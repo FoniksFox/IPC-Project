@@ -14,6 +14,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
@@ -69,6 +70,10 @@ public class ReservaClienteController {
 
     @FXML
     private void initialize() {
+        hourCombo.setButtonCell(comboCell(h -> String.format("%02d", h)));
+        hourCombo.setCellFactory(list -> comboCell(h -> String.format("%02d", h)));
+        minuteCombo.setButtonCell(comboCell(m -> m));
+        minuteCombo.setCellFactory(list -> comboCell(m -> m));
         datePicker.setConverter(new StringConverter<LocalDate>() {
             private final java.time.format.DateTimeFormatter f =
                     java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -105,6 +110,18 @@ public class ReservaClienteController {
         } else if (ClienteSession.pending != null) {
             fill(ClienteSession.pending);
         }
+    }
+
+    private <T> ListCell<T> comboCell(java.util.function.Function<T, String> display) {
+        ListCell<T> cell = new ListCell<T>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : display.apply(item));
+            }
+        };
+        cell.getStyleClass().add("time-combo-cell");
+        return cell;
     }
 
     // ---------------------------------------------------------------- horas

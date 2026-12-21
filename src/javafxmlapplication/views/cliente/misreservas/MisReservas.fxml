@@ -16,7 +16,7 @@
             fx:controller="javafxmlapplication.views.cliente.misreservas.MisReservasController"
             stylesheets="@mis-reservas.css"
             styleClass="cliente-root"
-            prefWidth="390" prefHeight="844">
+            prefWidth="430" prefHeight="844">
     <top>
         <StackPane styleClass="top-bar">
             <Label text="Mis Reservas" styleClass="top-title"/>

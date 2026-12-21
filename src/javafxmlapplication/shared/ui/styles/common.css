@@ -189,6 +189,30 @@
     -fx-text-fill: -fx-ink;
 }
 
+.combo-box > .list-cell .text,
+.combo-box > .list-cell:selected .text {
+    -fx-fill: -fx-ink;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -fx-ink;
+}
+
+.time-combo-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -fx-ink;
+}
+
+.time-combo-cell .text,
+.time-combo-cell:selected .text {
+    -fx-fill: -fx-ink;
+}
+
+.combo-box-popup .time-combo-cell:filled:selected .text,
+.combo-box-popup .time-combo-cell:filled:hover .text {
+    -fx-fill: white;
+}
+
 .combo-box-base > .arrow-button,
 .date-picker > .arrow-button {
     -fx-background-color: -fx-surface-soft;

@@ -73,7 +73,6 @@
 
 /* Mesas: el estado se distingue por letra, borde y relleno, no solo por color */
 .table-tile {
-    -fx-pref-width: 112px;
     -fx-pref-height: 80px;
     -fx-border-width: 1.5px;
     -fx-background-radius: 10px;
@@ -83,9 +82,6 @@
     -fx-alignment: center;
     -fx-text-alignment: center;
     -fx-font-weight: bold;
-}
-.table-tile.table-large {
-    -fx-pref-width: 160px;
 }
 .table-free {
     -fx-background-color: -fx-surface;

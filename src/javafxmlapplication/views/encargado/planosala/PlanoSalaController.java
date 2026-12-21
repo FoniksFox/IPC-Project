@@ -29,6 +29,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafxmlapplication.shared.model.Shift;
 import javafxmlapplication.shared.service.RestaurantData;
@@ -131,6 +132,12 @@ public class PlanoSalaController {
         });
         zoneFilter.valueProperty().addListener((obs, oldV, newV) -> refresh());
         searchField.textProperty().addListener((obs, oldV, newV) -> refresh());
+        interiorPane.widthProperty().addListener((obs, oldV, newV) ->
+                resizeTableTiles(interiorPane, zoneVisible(DiningZone.INTERIOR)
+                        && !zoneVisible(DiningZone.TERRACE)));
+        terracePane.widthProperty().addListener((obs, oldV, newV) ->
+                resizeTableTiles(terracePane, zoneVisible(DiningZone.TERRACE)
+                        && !zoneVisible(DiningZone.INTERIOR)));
 
         reservationList.setCellFactory(lv -> new ReservationCell());
         reservationList.getSelectionModel().selectedItemProperty()
@@ -359,6 +366,13 @@ public class PlanoSalaController {
         interiorBox.setManaged(showInterior);
         terraceBox.setVisible(showTerrace);
         terraceBox.setManaged(showTerrace);
+        boolean singleZone = showInterior != showTerrace;
+        VBox.setVgrow(interiorBox, showInterior && singleZone ? Priority.ALWAYS : Priority.NEVER);
+        VBox.setVgrow(interiorPane, showInterior && singleZone ? Priority.ALWAYS : Priority.NEVER);
+        VBox.setVgrow(terraceBox, showTerrace && singleZone ? Priority.ALWAYS : Priority.NEVER);
+        VBox.setVgrow(terracePane, showTerrace && singleZone ? Priority.ALWAYS : Priority.NEVER);
+        resizeTableTiles(interiorPane, showInterior && singleZone);
+        resizeTableTiles(terracePane, showTerrace && singleZone);
 
         chooseBanner.setVisible(choosingFor != null);
         chooseBanner.setManaged(choosingFor != null);
@@ -377,6 +391,34 @@ public class PlanoSalaController {
     private boolean isPartOfActiveCombination(DiningTable mesa) {
         return tables.stream().anyMatch(t -> t.isCombination() && t.isActiveOn(datePicker.getValue())
                 && t.getComponentIds().contains(mesa.getId()));
+    }
+
+    private void resizeTableTiles(FlowPane pane, boolean expanded) {
+        int count = pane.getChildren().size();
+        if (count == 0) {
+            return;
+        }
+        double width = pane.getWidth() - pane.getInsets().getLeft() - pane.getInsets().getRight();
+        if (width <= 0) {
+            return;
+        }
+        if (!expanded) {
+            for (javafx.scene.Node node : pane.getChildren()) {
+                Button tile = (Button) node;
+                tile.setPrefWidth(tile.getStyleClass().contains("table-large") ? 160 : 112);
+                tile.setPrefHeight(80);
+            }
+            return;
+        }
+
+        double gap = pane.getHgap();
+        int columns = Math.max(1, Math.min(count, (int) Math.floor((width + gap) / (168 + gap))));
+        double tileWidth = Math.max(138, Math.min(220, (width - gap * (columns - 1)) / columns));
+        for (javafx.scene.Node node : pane.getChildren()) {
+            Button tile = (Button) node;
+            tile.setPrefWidth(tileWidth);
+            tile.setPrefHeight(96);
+        }
     }
 
     private Button createTile(DiningTable table) {
@@ -406,6 +448,8 @@ public class PlanoSalaController {
         if (table.getCapacity() >= 6) {
             tile.getStyleClass().add("table-large");
         }
+        tile.setPrefWidth(table.getCapacity() >= 6 ? 160 : 112);
+        tile.setPrefHeight(80);
         if (!activa) {
             tile.getStyleClass().add("table-inactive");
         }
