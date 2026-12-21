@@ -35,9 +35,6 @@
                 <ToggleButton fx:id="cena" styleClass="shift-toggle" text="Cena" toggleGroup="$turno" />
                 <Pane HBox.hgrow="ALWAYS" />
                 <Label fx:id="resumen" styleClass="summary" />
-                <fx:define>
-                    <ToggleGroup fx:id="turno" />
-                </fx:define>
             </HBox>
         </VBox>
     </top>
@@ -45,6 +42,7 @@
         <VBox spacing="12" styleClass="content">
             <VBox fx:id="aviso" spacing="2">
                 <Label fx:id="avisoTitulo" styleClass="banner-title" wrapText="true" />
+                <Label fx:id="avisoTexto" wrapText="true" />
             </VBox>
             <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
                 <placeholder><Label text="No hay nadie en la lista de espera para este día y turno." /></placeholder>
@@ -72,6 +70,8 @@
         </VBox>
     </right>
     <bottom>
-        <HBox styleClass="status-bar" />
+        <HBox styleClass="status-bar">
+            <Label fx:id="estadoBarra" />
+        </HBox>
     </bottom>
 </BorderPane>
