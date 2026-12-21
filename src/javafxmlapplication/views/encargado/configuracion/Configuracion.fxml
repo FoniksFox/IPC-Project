@@ -1,8 +1,119 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/22.0.1"
+<BorderPane prefHeight="720" prefWidth="1180"
+            styleClass="config-root"
+            stylesheets="@configuracion.css"
+            xmlns="http://javafx.com/javafx/22.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="javafxmlapplication.views.encargado.configuracion.ConfiguracionController"
-            stylesheets="@configuracion.css"/>
+            fx:controller="javafxmlapplication.views.encargado.configuracion.ConfiguracionController">
+    <top>
+        <VBox>
+            <HBox alignment="CENTER_LEFT" spacing="22" styleClass="config-tabs">
+                <ToggleButton fx:id="mesasTab" text="Gestión de mesas" onAction="#mostrarMesas"/>
+                <ToggleButton fx:id="turnosTab" text="Turnos y horarios" onAction="#mostrarTurnos"/>
+                <ToggleButton fx:id="senalTab" text="Política de señales" onAction="#mostrarSenal"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Label fx:id="resumen"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <StackPane fx:id="secciones">
+            <VBox fx:id="seccionMesas" spacing="0">
+                <HBox spacing="0" VBox.vgrow="ALWAYS">
+                    <VBox spacing="10" styleClass="config-content" HBox.hgrow="ALWAYS">
+                        <Label text="LISTADO DE MESAS POR ZONA" styleClass="section-heading"/>
+                        <VBox spacing="5" VBox.vgrow="ALWAYS">
+                            <Label text="SALA INTERIOR" styleClass="zone-heading"/>
+                            <TableView fx:id="tablaInterior" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="colMesaInterior" text="Identificador" prefWidth="180"/>
+                                    <TableColumn fx:id="colAforoInterior" text="Aforo máximo" prefWidth="180"/>
+                                    <TableColumn fx:id="colEstadoInterior" text="Estado" prefWidth="120"/>
+                                    <TableColumn fx:id="colReservaInterior" text="Reserva activa" prefWidth="250"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                        <VBox spacing="5" VBox.vgrow="ALWAYS">
+                            <Label text="TERRAZA" styleClass="zone-heading"/>
+                            <TableView fx:id="tablaTerraza" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="colMesaTerraza" text="Identificador" prefWidth="180"/>
+                                    <TableColumn fx:id="colAforoTerraza" text="Aforo máximo" prefWidth="180"/>
+                                    <TableColumn fx:id="colEstadoTerraza" text="Estado" prefWidth="120"/>
+                                    <TableColumn fx:id="colReservaTerraza" text="Reserva activa" prefWidth="250"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                    <VBox prefWidth="270" spacing="9" styleClass="config-side">
+                        <Label text="Acciones de mesa" styleClass="panel-title"/>
+                        <Label fx:id="detalleMesa" text="Selecciona una mesa para ver sus detalles." wrapText="true" maxHeight="Infinity" VBox.vgrow="ALWAYS" styleClass="table-detail"/>
+                        <Button text="+ Añadir mesa" maxWidth="Infinity" styleClass="primary-button" onAction="#anadirMesa"/>
+                        <Button fx:id="editarMesa" text="Modificar" maxWidth="Infinity" styleClass="secondary-button" onAction="#modificarMesa"/>
+                        <Button fx:id="unirMesas" text="Crear mesa unida" maxWidth="Infinity" styleClass="secondary-button" onAction="#unirMesas"/>
+                        <Button fx:id="eliminarMesa" text="Eliminar mesa" maxWidth="Infinity" styleClass="secondary-button" onAction="#eliminarMesa"/>
+                        <Label text="Las uniones pueden tener fecha inicial y final. Las mesas originales siguen disponibles fuera de ese rango." wrapText="true" styleClass="hint"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+            <VBox fx:id="seccionTurnos" spacing="12" styleClass="config-content" visible="false" managed="false">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Turnos y horarios" styleClass="section-heading"/>
+                    <Pane HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Nuevo turno" styleClass="primary-button" onAction="#anadirTurno"/>
+                </HBox>
+                <Label fx:id="estadoTurnos" visible="false" managed="false" styleClass="shift-feedback" wrapText="true"/>
+                <VBox fx:id="listaTurnos" spacing="12"/>
+            </VBox>
+            <VBox fx:id="seccionSenal" spacing="0" styleClass="config-content" visible="false" managed="false">
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="policy-banner">
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label text="Activar / Desactivar requerimiento de señal" styleClass="panel-title"/>
+                        <Label text="Solicita un depósito previo en reservas que superen el mínimo de comensales." styleClass="hint"/>
+                    </VBox>
+                    <CheckBox fx:id="senalActiva"/>
+                </HBox>
+                <VBox spacing="15" maxWidth="780" styleClass="policy-fields">
+                    <HBox spacing="18">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Importe por comensal (€)"/>
+                            <TextField fx:id="importeSenal" promptText="10"/>
+                        </VBox>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Mínimo de personas para aplicar señal"/>
+                            <TextField fx:id="minimoSenal" promptText="6"/>
+                        </VBox>
+                    </HBox>
+                    <VBox spacing="6">
+                        <Label text="Plazo máximo de cancelación con devolución (horas)"/>
+                        <TextField fx:id="horasCancelacion" promptText="24"/>
+                    </VBox>
+                </VBox>
+                <Pane VBox.vgrow="ALWAYS"/>
+                <Label fx:id="estadoSenal" styleClass="signal-feedback" wrapText="true"/>
+                <Separator/>
+                <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="policy-footer">
+                    <Button fx:id="restablecerSenalButton" text="Restablecer" styleClass="secondary-button" onAction="#restablecerSenal"/>
+                    <Button fx:id="guardarSenalButton" text="Guardar configuración" styleClass="primary-button" onAction="#guardarSenal"/>
+                </HBox>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>

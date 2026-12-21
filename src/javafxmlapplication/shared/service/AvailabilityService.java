@@ -83,30 +83,45 @@ public class AvailabilityService {
         return bookableTimes(s, date).contains(time);
     }
 
-    /** Ids de las mesas que ya no están libres para ese día y turno. */
+    /** Ids de las mesas que ya no están libres durante alguno de los turnos que cubren esa hora. */
     public Set<String> busyTableIds(Snapshot s, LocalDate date, LocalTime time,
                                     String ignoreReservation, String ignoreEntry) {
-        String key = shiftKey(time);
         Set<String> busy = new HashSet<>();
         for (Reservation r : s.reservations) {
             boolean active = r.getStatus() == ReservationStatus.CONFIRMED || r.getStatus() == ReservationStatus.ARRIVED;
-            if (!active || !r.getDate().equals(date) || !shiftKey(r.getTime()).equals(key)) {
+            if (!active || !r.getDate().equals(date) || !sameConfiguredShift(s, date, time, r.getTime())) {
                 continue;
             }
             if (r.getCode().equals(ignoreReservation)) {
                 continue;
             }
-            busy.addAll(tableIdsOf(r.getTableId()));
+            busy.addAll(expandTableIds(s, r.getTableId()));
         }
         for (WaitlistEntry e : s.waitlist) {
             if (!e.isOffered() || e.getId().equals(ignoreEntry) || WaitlistService.isExpired(e, s.now)) {
                 continue;
             }
-            if (e.getDate().equals(date) && shiftKey(e.getDesiredTime()).equals(key)) {
-                busy.addAll(tableIdsOf(e.getOfferedTableId()));
+            if (e.getDate().equals(date) && sameConfiguredShift(s, date, time, e.getDesiredTime())) {
+                busy.addAll(expandTableIds(s, e.getOfferedTableId()));
             }
         }
         return busy;
+    }
+
+    public static boolean sameConfiguredShift(Snapshot s, LocalDate date, LocalTime first, LocalTime second) {
+        Set<String> firstShifts = new HashSet<>();
+        Set<String> secondShifts = new HashSet<>();
+        for (Shift shift : s.shifts) {
+            if (shift.appliesTo(date)) {
+                if (shift.contains(first)) firstShifts.add(shift.getName());
+                if (shift.contains(second)) secondShifts.add(shift.getName());
+            }
+        }
+        if (firstShifts.isEmpty() || secondShifts.isEmpty()) {
+            return shiftKey(first).equals(shiftKey(second));
+        }
+        firstShifts.retainAll(secondShifts);
+        return !firstShifts.isEmpty();
     }
 
     /**
@@ -121,9 +136,20 @@ public class AvailabilityService {
     public List<TableAssignment> options(Snapshot s, LocalDate date, LocalTime time, int partySize,
                                          DiningZone zone, String ignoreReservation, String ignoreEntry) {
         Set<String> busy = busyTableIds(s, date, time, ignoreReservation, ignoreEntry);
+        Set<String> unionComponents = new HashSet<>();
+        for (DiningTable table : s.tables) {
+            if (table.isCombination() && table.isActiveOn(date)) {
+                unionComponents.addAll(expandTableIds(s, table.getId()));
+            }
+        }
         List<DiningTable> free = new ArrayList<>();
         for (DiningTable t : s.tables) {
-            if (t.isActive() && !busy.contains(t.getId()) && (zone == null || t.getZone() == zone)) {
+            if (!t.isActiveOn(date) || (zone != null && t.getZone() != zone)) continue;
+            Set<String> physicalIds = t.isCombination()
+                    ? new HashSet<>(expandTableIds(s, t.getId())) : Set.of(t.getId());
+            if (t.isCombination()) {
+                if (physicalIds.stream().noneMatch(busy::contains)) free.add(t);
+            } else if (!unionComponents.contains(t.getId()) && !busy.contains(t.getId())) {
                 free.add(t);
             }
         }
@@ -134,11 +160,12 @@ public class AvailabilityService {
             }
         }
         if (result.isEmpty()) {
-            for (DiningTable t : free) {
-                for (String otherId : t.getJoinableWith()) {
-                    DiningTable o = find(free, otherId);
-                    if (o != null && t.getId().compareTo(o.getId()) < 0 && o.getZone() == t.getZone()
-                            && t.getCapacity() + o.getCapacity() >= partySize) {
+            for (int i = 0; i < free.size(); i++) {
+                DiningTable t = free.get(i);
+                for (int j = i + 1; j < free.size(); j++) {
+                    DiningTable o = free.get(j);
+                    if (o.getZone() == t.getZone() && t.getCapacity() < partySize
+                            && o.getCapacity() < partySize && t.getCapacity() + o.getCapacity() >= partySize) {
                         result.add(new TableAssignment(t, o));
                     }
                 }
@@ -148,6 +175,32 @@ public class AvailabilityService {
                 .thenComparingInt(a -> a.zone() == DiningZone.INTERIOR ? 0 : 1)
                 .thenComparing(TableAssignment::id));
         return result;
+    }
+
+    /**
+     * Converts a stored table/union identifier to the physical table identifiers it occupies.
+     * Expanding recursively also keeps old saved assignments safe if they refer to a union ID.
+     */
+    public static List<String> expandTableIds(Snapshot s, String tableId) {
+        List<String> result = new ArrayList<>();
+        expandTableIds(s, tableId, result, new HashSet<>());
+        return result;
+    }
+
+    private static void expandTableIds(Snapshot s, String tableId, List<String> result, Set<String> seen) {
+        if (tableId == null || tableId.isBlank() || !seen.add(tableId)) return;
+        if (tableId.contains("+")) {
+            for (String part : tableId.split("\\+")) expandTableIds(s, part, result, seen);
+            return;
+        }
+        DiningTable table = s.tables.stream().filter(t -> t.getId().equals(tableId)).findFirst().orElse(null);
+        if (table == null || !table.isCombination()) {
+            result.add(tableId);
+            return;
+        }
+        for (String componentId : table.getComponentIds()) {
+            expandTableIds(s, componentId, result, seen);
+        }
     }
 
     /** La mejor mesa libre, o null si no hay ninguna. */
@@ -187,12 +240,4 @@ public class AvailabilityService {
         return slots;
     }
 
-    private static DiningTable find(List<DiningTable> tables, String id) {
-        for (DiningTable t : tables) {
-            if (t.getId().equals(id)) {
-                return t;
-            }
-        }
-        return null;
-    }
 }

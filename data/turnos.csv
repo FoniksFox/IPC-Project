@@ -1,3 +1,3 @@
 nombre;inicio;fin;dias;activo
 Comida;13:00;16:30;L|M|X|J|V|S|D;true
-Cena;20:00;23:30;M|X|J|V|S;true
+Cena;20:00;23:30;L|M|X|J|V|S|D;true

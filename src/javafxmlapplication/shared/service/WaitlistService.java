@@ -127,11 +127,11 @@ public class WaitlistService {
         if (target == null) {
             return 0;
         }
-        String key = AvailabilityService.shiftKey(target.getDesiredTime());
         int position = 1;
         for (WaitlistEntry e : s.waitlist) {
             boolean sameList = e.getDate().equals(target.getDate())
-                    && AvailabilityService.shiftKey(e.getDesiredTime()).equals(key);
+                    && AvailabilityService.sameConfiguredShift(s, target.getDate(),
+                            target.getDesiredTime(), e.getDesiredTime());
             boolean before = e.getSignedUpAt().isBefore(target.getSignedUpAt())
                     || (e.getSignedUpAt().equals(target.getSignedUpAt()) && e.getId().compareTo(target.getId()) < 0);
             if (sameList && before) {

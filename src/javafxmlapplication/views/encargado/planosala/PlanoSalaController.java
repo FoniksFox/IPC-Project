@@ -2,6 +2,7 @@ package javafxmlapplication.views.encargado.planosala;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -28,13 +30,15 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafxmlapplication.shared.model.Shift;
+import javafxmlapplication.shared.service.RestaurantData;
 import javafxmlapplication.data.CsvReservationRepository;
-import javafxmlapplication.data.CsvTableRepository;
 import javafxmlapplication.data.DataRepository;
 import javafxmlapplication.shared.model.DiningTable;
 import javafxmlapplication.shared.model.DiningZone;
 import javafxmlapplication.shared.model.Reservation;
 import javafxmlapplication.shared.model.ReservationStatus;
+import javafxmlapplication.views.encargado.reservas.Pantallas;
 
 /**
  * Parte 2: plano de sala y asignación de mesas.
@@ -64,18 +68,13 @@ public class PlanoSalaController {
         }
     }
 
-    /** Las reservas antes de esta hora son del turno de comida; las demás, de cena. */
-    static final LocalTime DINNER_START = LocalTime.of(17, 0);
-
     static final String ZONE_ALL = "Todas";
     static final String ZONE_INTERIOR = "Interior";
     static final String ZONE_TERRACE = "Terraza";
 
     // Barra superior y plano
     @FXML private DatePicker datePicker;
-    @FXML private ToggleGroup shiftGroup;
-    @FXML private ToggleButton lunchToggle;
-    @FXML private ToggleButton dinnerToggle;
+    @FXML private HBox shiftMenu;
     @FXML private ComboBox<String> zoneFilter;
     @FXML private HBox chooseBanner;
     @FXML private Label chooseLabel;
@@ -99,11 +98,13 @@ public class PlanoSalaController {
     @FXML private Button tableActionButton;
     @FXML private Button releaseButton;
 
-    private final DataRepository<DiningTable> tableRepo = new CsvTableRepository();
     private final DataRepository<Reservation> reservationRepo = new CsvReservationRepository();
 
     private List<DiningTable> tables = new ArrayList<>();
     private List<Reservation> reservations = new ArrayList<>();
+    private List<Shift> shifts = new ArrayList<>();
+    private final ToggleGroup shiftGroup = new ToggleGroup();
+    private Shift selectedShift;
     private DiningTable selectedTable;
     /** Reserva a la que se está buscando mesa (modo «Elegir mesa»), o null. */
     private Reservation choosingFor;
@@ -112,21 +113,19 @@ public class PlanoSalaController {
 
     @FXML
     private void initialize() {
+        Pantallas.formatoFecha(datePicker);
         loadData();
 
-        datePicker.setValue(LocalDate.now());
-        // Si ya es hora de cena, se abre directamente en el turno de cena.
-        if (!LocalTime.now().isBefore(DINNER_START)) {
-            dinnerToggle.setSelected(true);
-        }
+        LocalDateTime now = new RestaurantData().now();
+        datePicker.setValue(now.toLocalDate());
+        configureShifts(now.toLocalTime());
         zoneFilter.getItems().setAll(ZONE_ALL, ZONE_INTERIOR, ZONE_TERRACE);
         zoneFilter.setValue(ZONE_ALL);
 
         datePicker.valueProperty().addListener((obs, oldV, newV) -> resetAndRefresh());
         shiftGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
-            if (newT == null) {
-                oldT.setSelected(true);   // siempre tiene que haber un turno elegido
-            } else {
+            if (newT != null) {
+                selectedShift = (Shift) newT.getUserData();
                 resetAndRefresh();
             }
         });
@@ -141,6 +140,20 @@ public class PlanoSalaController {
         refresh();
     }
 
+    private void configureShifts(LocalTime now) {
+        shifts = shifts.stream().filter(Shift::isActive).collect(Collectors.toList());
+        selectedShift = shifts.stream().filter(s -> s.contains(now)).findFirst()
+                .orElse(shifts.isEmpty() ? null : shifts.get(0));
+        for (Shift shift : shifts) {
+            ToggleButton button = new ToggleButton(shift.getName());
+            button.getStyleClass().add("shift-toggle");
+            button.setUserData(shift);
+            button.setToggleGroup(shiftGroup);
+            shiftMenu.getChildren().add(button);
+            if (shift == selectedShift) button.setSelected(true);
+        }
+    }
+
     private void resetAndRefresh() {
         selectedTable = null;
         choosingFor = null;
@@ -151,8 +164,10 @@ public class PlanoSalaController {
 
     private void loadData() {
         try {
-            tables = tableRepo.loadAll();
-            reservations = reservationRepo.loadAll();
+            RestaurantData.Snapshot snapshot = new RestaurantData().snapshot();
+            tables = snapshot.tables;
+            reservations = snapshot.reservations;
+            shifts = snapshot.shifts;
         } catch (IOException | RuntimeException e) {
             showError("No se han podido leer los datos",
                     "Revisa los ficheros data/mesas.csv y data/reservas.csv.\n" + e.getMessage());
@@ -172,10 +187,9 @@ public class PlanoSalaController {
     /** Reservas activas (confirmadas o con el cliente ya en el local) del día y turno elegidos. */
     List<Reservation> reservationsOfShift() {
         LocalDate date = datePicker.getValue();
-        boolean dinner = dinnerToggle.isSelected();
         return reservations.stream()
                 .filter(r -> r.getDate().equals(date))
-                .filter(r -> r.getTime().isBefore(DINNER_START) != dinner)
+                .filter(r -> selectedShift != null && selectedShift.appliesTo(date) && selectedShift.contains(r.getTime()))
                 .filter(r -> r.getStatus() == ReservationStatus.CONFIRMED
                           || r.getStatus() == ReservationStatus.ARRIVED)
                 .sorted(Comparator.comparing(Reservation::getTime))
@@ -188,8 +202,9 @@ public class PlanoSalaController {
     }
 
     List<Reservation> reservationsOfTable(DiningTable table) {
+        List<String> physicalIds = expandTableCodes(table.getId());
         return reservationsOfShift().stream()
-                .filter(r -> tableIdsOf(r).contains(table.getId()))
+                .filter(r -> !java.util.Collections.disjoint(expandTableCodes(r.getTableId()), physicalIds))
                 .collect(Collectors.toList());
     }
 
@@ -210,7 +225,28 @@ public class PlanoSalaController {
     }
 
     private boolean isFree(DiningTable t) {
-        return t.isActive() && reservationsOfTable(t).isEmpty();
+        return t.isActiveOn(datePicker.getValue()) && !isPartOfActiveCombination(t)
+                && reservationsOfTable(t).isEmpty();
+    }
+
+    private List<String> expandTableCodes(String id) {
+        List<String> result = new ArrayList<>();
+        expandTableCodes(id, result, new java.util.HashSet<>());
+        return result;
+    }
+
+    private void expandTableCodes(String id, List<String> result, Set<String> seen) {
+        if (id == null || id.isBlank() || !seen.add(id)) return;
+        if (id.contains("+")) {
+            for (String part : id.split("\\+")) expandTableCodes(part, result, seen);
+            return;
+        }
+        DiningTable table = findTable(id);
+        if (table == null || !table.isCombination()) {
+            result.add(id);
+        } else {
+            for (String component : table.getComponentIds()) expandTableCodes(component, result, seen);
+        }
     }
 
     private boolean zoneVisible(DiningZone zone) {
@@ -236,12 +272,13 @@ public class PlanoSalaController {
         }
 
         String id() {
-            return tables.stream().map(DiningTable::getId).collect(Collectors.joining("+"));
+            return tables.stream()
+                    .flatMap(t -> t.isCombination() ? t.getComponentIds().stream() : java.util.stream.Stream.of(t.getId()))
+                    .collect(Collectors.joining("+"));
         }
 
         String label() {
-            return tables.size() == 1 ? tables.get(0).getId()
-                    : tables.get(0).getId() + " y " + tables.get(1).getId();
+            return tables.stream().map(DiningTable::getDisplayId).collect(Collectors.joining(" y "));
         }
 
         DiningZone zone() {
@@ -255,20 +292,22 @@ public class PlanoSalaController {
      */
     List<TableOption> options(Reservation r) {
         List<TableOption> list = new ArrayList<>();
-        List<String> current = tableIdsOf(r);
-        for (DiningTable t : tables) {
-            if (!isFree(t) || current.contains(t.getId())) {
-                continue;
-            }
+        List<String> current = expandTableCodes(r.getTableId());
+        List<DiningTable> free = tables.stream()
+                .filter(this::isFree)
+                .filter(t -> !current.contains(t.getId()))
+                .collect(Collectors.toList());
+        for (DiningTable t : free) {
             if (t.getCapacity() >= r.getPartySize()) {
                 list.add(new TableOption(t));
             }
-            for (String otherId : t.getJoinableWith()) {
-                DiningTable o = findTable(otherId);
-                // cada pareja una sola vez, y solo si ninguna de las dos basta sola
-                if (o != null && t.getId().compareTo(o.getId()) < 0 && isFree(o)
-                        && !current.contains(o.getId()) && o.getZone() == t.getZone()
-                        && t.getCapacity() < r.getPartySize() && o.getCapacity() < r.getPartySize()
+        }
+        for (int i = 0; i < free.size(); i++) {
+            DiningTable t = free.get(i);
+            for (int j = i + 1; j < free.size(); j++) {
+                DiningTable o = free.get(j);
+                if (o.getZone() == t.getZone() && t.getCapacity() < r.getPartySize()
+                        && o.getCapacity() < r.getPartySize()
                         && t.getCapacity() + o.getCapacity() >= r.getPartySize()) {
                     list.add(new TableOption(t, o));
                 }
@@ -308,6 +347,10 @@ public class PlanoSalaController {
         interiorPane.getChildren().clear();
         terracePane.getChildren().clear();
         for (DiningTable t : tables) {
+            if (t.isCombination() && !t.isActiveOn(datePicker.getValue())) continue;
+            if (!t.isCombination() && isPartOfActiveCombination(t)) {
+                continue;
+            }
             (t.getZone() == DiningZone.TERRACE ? terracePane : interiorPane).getChildren().add(createTile(t));
         }
         boolean showInterior = zoneVisible(DiningZone.INTERIOR);
@@ -331,21 +374,29 @@ public class PlanoSalaController {
         updateStatus();
     }
 
+    private boolean isPartOfActiveCombination(DiningTable mesa) {
+        return tables.stream().anyMatch(t -> t.isCombination() && t.isActiveOn(datePicker.getValue())
+                && t.getComponentIds().contains(mesa.getId()));
+    }
+
     private Button createTile(DiningTable table) {
         TableState state = stateOf(table);
         StringBuilder text = new StringBuilder();
-        String letter = table.isActive() ? state.letter : "–";
-        text.append(table.getId()).append("   ").append(letter).append('\n')
+        boolean activa = table.isActiveOn(datePicker.getValue()) && !isPartOfActiveCombination(table);
+        String letter = activa ? state.letter : "–";
+        text.append(table.getDisplayId()).append("   ").append(letter).append('\n')
             .append(table.getCapacity()).append(" pers.");
-        if (!table.isActive()) {
-            text.append("\nInactiva");
+        if (!activa) {
+            text.append(table.isActive() ? "\nUnida en otra configuración" : "\nInactiva");
         } else {
             List<Reservation> own = reservationsOfTable(table);
             if (!own.isEmpty()) {
                 Reservation r = own.get(0);
                 text.append('\n').append(r.getCustomerName()).append(" ").append(r.getTime());
                 if (tableIdsOf(r).size() > 1) {
-                    text.append("\nUnida (").append(r.getTableId()).append(")");
+                    text.append("\nUnida (").append(tableIdsOf(r).stream()
+                            .map(id -> findTable(id) == null ? id : findTable(id).getDisplayId())
+                            .collect(Collectors.joining(" + "))).append(")");
                 }
             }
         }
@@ -355,7 +406,7 @@ public class PlanoSalaController {
         if (table.getCapacity() >= 6) {
             tile.getStyleClass().add("table-large");
         }
-        if (!table.isActive()) {
+        if (!activa) {
             tile.getStyleClass().add("table-inactive");
         }
         if (choosingFor != null) {
@@ -402,7 +453,11 @@ public class PlanoSalaController {
             return;
         }
         if (r.hasTable()) {
-            DiningTable t = findTable(tableIdsOf(r).get(0));
+            String first = tableIdsOf(r).get(0);
+            DiningTable t = tables.stream()
+                    .filter(candidate -> candidate.isCombination() && candidate.isActiveOn(datePicker.getValue())
+                            && expandTableCodes(candidate.getId()).contains(first))
+                    .findFirst().orElseGet(() -> findTable(first));
             if (t != null && t != selectedTable) {
                 selectedTable = t;
                 refresh();
@@ -429,12 +484,12 @@ public class PlanoSalaController {
         }
         DiningTable t = selectedTable;
         TableState state = stateOf(t);
-        detailTitle.setText("Mesa " + t.getId());
+        detailTitle.setText("Mesa " + t.getDisplayId());
         String zone = t.getZone() == DiningZone.TERRACE ? "Terraza" : "Interior";
-        String joinable = t.getJoinableWith().isEmpty() ? "ninguna" : String.join(", ", t.getJoinableWith());
         detailInfo.setText(zone + " · aforo máximo " + t.getCapacity() + " personas\n"
-                + "Estado: " + (t.isActive() ? state.label : "Inactiva") + "\n"
-                + "Se puede unir con: " + joinable);
+                + "Estado: " + (t.isActiveOn(datePicker.getValue()) ? state.label : "Inactiva") + "\n"
+                + (t.isCombination() ? "Unión de: " + String.join(" y ", t.getComponentIds())
+                        : "Puede unirse con cualquier mesa libre de la misma zona."));
 
         List<Reservation> own = reservationsOfTable(t);
         Reservation r = own.isEmpty() ? null : own.get(0);
@@ -450,7 +505,11 @@ public class PlanoSalaController {
               .append(r.getTime()).append(" · ").append(r.getPartySize()).append(" comensales\n")
               .append("Tel. ").append(r.getPhone());
             if (tableIdsOf(r).size() > 1) {
-                sb.append('\n').append("Mesas unidas: ").append(String.join(" y ", tableIdsOf(r)));
+                sb.append('\n').append("Mesas unidas: ").append(tableIdsOf(r).stream()
+                        .map(id -> findTable(id) == null ? id : findTable(id).getDisplayId())
+                        .collect(Collectors.joining(" y ")));
+            } else if (t.isCombination()) {
+                sb.append('\n').append("Mesa unida: ").append(t.getDisplayId());
             }
             if (!r.getNotes().isBlank()) {
                 sb.append('\n').append("Observaciones: ").append(r.getNotes());
@@ -459,7 +518,8 @@ public class PlanoSalaController {
         }
         // Mesa libre: «Asignar reserva». Mesa con reserva: «Cambiar de mesa».
         tableActionButton.setText(r == null ? "Asignar reserva" : "Cambiar de mesa");
-        tableActionButton.setDisable(!t.isActive() || choosingFor != null);
+        tableActionButton.setDisable(!t.isActiveOn(datePicker.getValue())
+                || isPartOfActiveCombination(t) || choosingFor != null);
         releaseButton.setDisable(r == null || choosingFor != null);
     }
 
@@ -517,7 +577,7 @@ public class PlanoSalaController {
         }
         ChoiceDialog<Reservation> dialog = new ChoiceDialog<>(fit.get(0), fit);
         dialog.setTitle("Asignar reserva");
-        dialog.setHeaderText("¿Qué reserva quieres asignar a la mesa " + t.getId() + "?");
+        dialog.setHeaderText("¿Qué reserva quieres asignar a la mesa " + t.getDisplayId() + "?");
         dialog.setContentText("Reserva:");
         dialog.showAndWait().ifPresent(r -> confirmAndAssign(r, new TableOption(t)));
     }
@@ -525,12 +585,12 @@ public class PlanoSalaController {
     /** Pulsación sobre una mesa en el modo «Elegir mesa». */
     private void chooseTable(DiningTable t) {
         Reservation r = choosingFor;
-        if (!t.isActive()) {
-            showWarning("Mesa no disponible", "La mesa " + t.getId() + " está inactiva y no se puede asignar.");
+        if (!t.isActiveOn(datePicker.getValue()) || isPartOfActiveCombination(t)) {
+            showWarning("Mesa no disponible", "La mesa " + t.getDisplayId() + " está inactiva y no se puede asignar.");
             return;
         }
-        if (tableIdsOf(r).contains(t.getId())) {
-            showWarning("Misma mesa", r.getCustomerName() + " ya tiene asignada la mesa " + t.getId() + ".");
+        if (expandTableCodes(r.getTableId()).contains(t.getId())) {
+            showWarning("Misma mesa", r.getCustomerName() + " ya tiene asignada la mesa " + t.getDisplayId() + ".");
             return;
         }
         List<Reservation> own = reservationsOfTable(t);
@@ -544,7 +604,7 @@ public class PlanoSalaController {
             String alt = all.isEmpty() ? "No queda ninguna mesa libre con sitio suficiente en este turno."
                     : "Mesas con sitio: " + all.stream().map(TableOption::label)
                             .collect(Collectors.joining(", ")) + ".";
-            showWarning("Mesa demasiado pequeña", "La mesa " + t.getId() + " es para " + t.getCapacity()
+            showWarning("Mesa demasiado pequeña", "La mesa " + t.getDisplayId() + " es para " + t.getCapacity()
                     + " personas y la reserva es de " + r.getPartySize() + ".\n" + alt);
             return;
         }
@@ -574,7 +634,7 @@ public class PlanoSalaController {
     private void showConflict(DiningTable t, Reservation other, Reservation r) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Aviso de conflicto");
-        alert.setHeaderText("La mesa " + t.getId() + " ya está asignada");
+        alert.setHeaderText("La mesa " + t.getDisplayId() + " ya está asignada");
         List<TableOption> all = options(r);
         List<TableOption> shown = all.subList(0, Math.min(3, all.size()));
         String text = "Asignada a: " + other.getCustomerName() + " · " + other.getTime()
@@ -627,7 +687,7 @@ public class PlanoSalaController {
         Reservation r = own.get(0);
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Liberar mesa");
-        alert.setHeaderText("¿Liberar la mesa " + t.getId() + "?");
+        alert.setHeaderText("¿Liberar la mesa " + t.getDisplayId() + "?");
         alert.setContentText("La reserva de " + r.getCustomerName() + " (" + r.getTime()
                 + ") se quedará sin mesa asignada y aparecerá destacada en Reservas del turno.");
         ButtonType ok = new ButtonType("Liberar mesa", ButtonData.OK_DONE);
@@ -662,7 +722,7 @@ public class PlanoSalaController {
     }
 
     /** Fila de la lista de reservas: hora, nombre, comensales, zona y mesa. */
-    private static class ReservationCell extends ListCell<Reservation> {
+    private class ReservationCell extends ListCell<Reservation> {
         @Override
         protected void updateItem(Reservation r, boolean empty) {
             super.updateItem(r, empty);
@@ -671,7 +731,9 @@ public class PlanoSalaController {
                 setText(null);
                 return;
             }
-            String table = r.hasTable() ? "Mesa " + r.getTableId().replace("+", " y ") : "Sin mesa";
+            DiningTable assigned = r.hasTable() ? findTable(r.getTableId()) : null;
+            String table = !r.hasTable() ? "Sin mesa"
+                    : "Mesa " + (assigned == null ? r.getTableId() : assigned.getDisplayId()).replace("+", " y ");
             String zone = r.getPreferredZone() == null ? ""
                     : (r.getPreferredZone() == DiningZone.TERRACE ? " · Terraza" : " · Interior");
             String arrived = r.getStatus() == ReservationStatus.ARRIVED ? " · Llegó" : "";

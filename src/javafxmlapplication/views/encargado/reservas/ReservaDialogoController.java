@@ -3,6 +3,7 @@ package javafxmlapplication.views.encargado.reservas;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.fxml.FXML;
@@ -30,6 +31,7 @@ import javafxmlapplication.shared.model.DiningZone;
 import javafxmlapplication.shared.model.Reservation;
 import javafxmlapplication.shared.model.ReservationChannel;
 import javafxmlapplication.shared.model.ReservationStatus;
+import javafxmlapplication.shared.model.Shift;
 import javafxmlapplication.shared.model.WaitlistEntry;
 import javafxmlapplication.shared.service.AvailabilityService;
 import javafxmlapplication.shared.service.BookingRequest;
@@ -57,7 +59,7 @@ public class ReservaDialogoController {
     @FXML private TextField correo;
     @FXML private Label clienteConocido;
     @FXML private DatePicker fecha;
-    @FXML private ComboBox<LocalTime> hora;
+    @FXML private TextField hora;
     @FXML private Spinner<Integer> personas;
     @FXML private ComboBox<String> zona;
     @FXML private ComboBox<String> mesa;
@@ -88,12 +90,12 @@ public class ReservaDialogoController {
     private boolean actualizando;
     private final List<TableAssignment> opciones = new ArrayList<>();
 
-    public static Reservation nueva(Window owner, LocalDate dia, boolean cena) {
+    public static Reservation nueva(Window owner, LocalDate dia, Shift turno) {
         ReservaDialogoController c = abrir(owner, "Añadir reserva");
         if (c == null) {
             return null;
         }
-        c.prepararNueva(dia, cena);
+        c.prepararNueva(dia, turno);
         c.stage.showAndWait();
         return c.creada;
     }
@@ -106,7 +108,8 @@ public class ReservaDialogoController {
         c.stage.showAndWait();
         if (c.noPresentado && owner != null) {
             Reservation r = c.reserva;
-            MesaLiberada.avisar(owner.getScene().getRoot(), c.datos, r.getDate(), r.getTime(), r.getTableId(),
+            MesaLiberada.avisar(owner.getScene().getRoot(), c.datos, r.getDate(), r.getTime(),
+                    Pantallas.mesaTexto(c.foto.tables, r.getTableId()),
                     r.getCustomerName() + " (" + r.getCode() + ") no se ha presentado.");
         }
     }
@@ -144,11 +147,8 @@ public class ReservaDialogoController {
                 setDisable(empty || (reserva == null && foto != null && d.isBefore(foto.now.toLocalDate())));
             }
         });
-        fecha.valueProperty().addListener((o, a, b) -> {
-            actualizarHoras();
-            actualizarMesas();
-        });
-        hora.valueProperty().addListener((o, a, b) -> actualizarMesas());
+        fecha.valueProperty().addListener((o, a, b) -> actualizarMesas());
+        hora.textProperty().addListener((o, a, b) -> actualizarMesas());
         zona.valueProperty().addListener((o, a, b) -> actualizarMesas());
         personas.valueProperty().addListener((o, a, b) -> {
             actualizarMesas();
@@ -164,19 +164,17 @@ public class ReservaDialogoController {
         canalApp.setManaged(false);
     }
 
-    private void prepararNueva(LocalDate dia, boolean cena) {
+    private void prepararNueva(LocalDate dia, Shift turno) {
         etiquetaEstado.setVisible(false);
         etiquetaEstado.setManaged(false);
         info.setVisible(false);
         info.setManaged(false);
         LocalDate hoy = foto.now.toLocalDate();
         fecha.setValue(dia == null || dia.isBefore(hoy) ? hoy : dia);
-        for (LocalTime t : hora.getItems()) {
-            if ("CENA".equals(AvailabilityService.shiftKey(t)) == cena) {
-                hora.setValue(t);
-                break;
-            }
-        }
+        LocalTime sugerida = disponibles.bookableTimes(foto, fecha.getValue()).stream()
+                .filter(t -> turno != null && turno.appliesTo(fecha.getValue()) && turno.contains(t))
+                .findFirst().orElse(null);
+        hora.setText(sugerida == null ? "" : sugerida.toString());
         zona.setValue(CUALQUIERA);
         canalTelefono.setSelected(true);
         btnLlegada.setVisible(false);
@@ -200,11 +198,7 @@ public class ReservaDialogoController {
         nombre.setText(r.getCustomerName());
         telefono.setText(Pantallas.telefono(r.getPhone()));
         fecha.setValue(r.getDate());
-        if (!hora.getItems().contains(r.getTime())) {
-            hora.getItems().add(r.getTime());
-            hora.getItems().sort(null);
-        }
-        hora.setValue(r.getTime());
+        hora.setText(r.getTime().toString());
         personas.getValueFactory().setValue(r.getPartySize());
         zona.setValue(r.getPreferredZone() == null ? CUALQUIERA : Pantallas.zona(r.getPreferredZone()));
         observaciones.setText(sinSenal(r.getNotes()));
@@ -302,21 +296,11 @@ public class ReservaDialogoController {
         clienteConocido.setText("Cliente conocido · " + veces + (veces == 1 ? " reserva" : " reservas"));
     }
 
-    private void actualizarHoras() {
-        if (fecha.getValue() == null) {
-            return;
-        }
-        LocalTime antes = hora.getValue();
-        List<LocalTime> horas = new ArrayList<>(disponibles.bookableTimes(foto, fecha.getValue()));
-        if (reserva != null && fecha.getValue().equals(reserva.getDate()) && !horas.contains(reserva.getTime())) {
-            horas.add(reserva.getTime());
-            horas.sort(null);
-        }
-        hora.getItems().setAll(horas);
-        if (antes != null && horas.contains(antes)) {
-            hora.setValue(antes);
-        } else {
-            hora.setValue(null);
+    private LocalTime horaElegida() {
+        try {
+            return LocalTime.parse(hora.getText().trim());
+        } catch (DateTimeParseException | NullPointerException ex) {
+            return null;
         }
     }
 
@@ -338,7 +322,7 @@ public class ReservaDialogoController {
                 aforo += t.getCapacity();
             }
         }
-        return id + " · " + aforo + " pers.";
+        return Pantallas.mesaTexto(foto.tables, id) + " · " + aforo + " pers.";
     }
 
     private void actualizarMesas() {
@@ -355,14 +339,15 @@ public class ReservaDialogoController {
         opciones.clear();
         List<String> items = new ArrayList<>();
         items.add(SIN_MESA);
-        if (fecha.getValue() == null || hora.getValue() == null) {
+        LocalTime horaSeleccionada = horaElegida();
+        if (fecha.getValue() == null || horaSeleccionada == null) {
             mesa.getItems().setAll(items);
             mesa.setValue(SIN_MESA);
-            disponibilidad.setText("Elige fecha y hora para ver las mesas libres.");
+            disponibilidad.setText("Escribe una hora válida en formato HH:mm para ver las mesas libres.");
             return;
         }
         String ignorar = reserva == null ? null : reserva.getCode();
-        opciones.addAll(disponibles.options(foto, fecha.getValue(), hora.getValue(), personas.getValue(),
+        opciones.addAll(disponibles.options(foto, fecha.getValue(), horaSeleccionada, personas.getValue(),
                 zonaElegida(), ignorar, null));
         for (TableAssignment a : opciones) {
             items.add(etiquetaDe(a.id()));
@@ -373,7 +358,7 @@ public class ReservaDialogoController {
         } else {
             mesa.setValue(opciones.isEmpty() ? SIN_MESA : items.get(1));
         }
-        String turno = Pantallas.turno(hora.getValue()).toLowerCase();
+        String turno = Pantallas.turno(horaSeleccionada).toLowerCase();
         if (opciones.isEmpty()) {
             disponibilidad.setText("No hay mesas libres para " + personas.getValue() + " personas en la "
                     + turno + (zonaElegida() == null ? "" : " (" + zona.getValue().toLowerCase() + ")") + ".");
@@ -387,8 +372,12 @@ public class ReservaDialogoController {
         int p = personas.getValue();
         if (foto.policy.requiresDeposit(p)) {
             senalPagada.setDisable(reserva != null && !Pantallas.activa(reserva));
-            senalAyuda.setText(String.format("Importe: %.0f € (%.0f € por persona a partir de %d personas)",
+            senalAyuda.setText(String.format("Importe: %.2f € (%.2f € por persona a partir de %d personas)",
                     foto.policy.depositFor(p), foto.policy.getAmountPerPerson(), foto.policy.getMinPartySize()));
+        } else if (reserva != null && DepositService.isPaid(reserva)) {
+            senalPagada.setSelected(true);
+            senalPagada.setDisable(true);
+            senalAyuda.setText("La señal de esta reserva ya consta como pagada; el cambio de política no la elimina.");
         } else {
             senalPagada.setSelected(false);
             senalPagada.setDisable(true);
@@ -465,11 +454,21 @@ public class ReservaDialogoController {
             fecha.getStyleClass().add("field-error");
             fallos.add("La fecha no puede ser anterior a hoy.");
         }
-        if (hora.getValue() == null) {
+        LocalTime horaSeleccionada = horaElegida();
+        if (horaSeleccionada == null) {
             hora.getStyleClass().add("field-error");
-            fallos.add(hora.getItems().isEmpty()
-                    ? "Ese día no hay ningún turno con horas libres. Elige otro día."
-                    : "Elige la hora.");
+            fallos.add("Escribe una hora válida en formato HH:mm (por ejemplo, 18:30).");
+        } else if (fecha.getValue() != null
+                && !estaDentroDeTurno(horaSeleccionada, fecha.getValue())
+                && !(reserva != null && fecha.getValue().equals(reserva.getDate())
+                        && horaSeleccionada.equals(reserva.getTime()))) {
+            hora.getStyleClass().add("field-error");
+            fallos.add("La hora debe estar dentro de un turno activo para ese día.");
+        } else if (reserva == null && fecha.getValue() != null
+                && fecha.getValue().equals(foto.now.toLocalDate())
+                && !horaSeleccionada.isAfter(foto.now.toLocalTime())) {
+            hora.getStyleClass().add("field-error");
+            fallos.add("Para hoy, la hora debe ser posterior a la hora actual.");
         }
         if (fallos.isEmpty()) {
             errores.setVisible(false);
@@ -481,6 +480,11 @@ public class ReservaDialogoController {
         errores.setManaged(true);
         stage.sizeToScene();
         return false;
+    }
+
+    private boolean estaDentroDeTurno(LocalTime horaElegida, LocalDate dia) {
+        return foto.shifts.stream().anyMatch(turno -> turno.isActive()
+                && turno.appliesTo(dia) && turno.contains(horaElegida));
     }
 
     @FXML
@@ -501,13 +505,15 @@ public class ReservaDialogoController {
 
     private void guardarNueva() throws IOException {
         LocalDate d = fecha.getValue();
-        LocalTime h = hora.getValue();
+        LocalTime h = horaElegida();
         int p = personas.getValue();
         if (opciones.isEmpty()) {
-            boolean apuntar = Pantallas.elegir(stage, "No quedan mesas libres para " + p + " personas",
+            boolean apuntar = Pantallas.elegir(stage, "No se ha encontrado mesa para " + p + " personas",
                     "El " + d.format(Pantallas.FECHA_CORTA) + " a las " + h + " (" + Pantallas.turno(h).toLowerCase()
-                            + ") no hay ninguna mesa libre" + (zonaElegida() == null ? "" : " en " + zona.getValue().toLowerCase())
-                            + ".\nPuedes cambiar la hora o la zona, o apuntar al cliente en la lista de espera.",
+                            + ") no hay una mesa individual ni una combinación disponible"
+                            + (zonaElegida() == null ? "" : " en " + zona.getValue().toLowerCase())
+                            + ".\nAntes de apuntar al cliente, comprueba en el plano de sala si procede configurar una unión para esa fecha."
+                            + "\nDespués puedes apuntarlo en la lista de espera o volver a cambiar los datos.",
                     "Apuntar en la lista de espera", "Cambiar los datos");
             if (apuntar) {
                 apuntarEnLista(d, h, p);
@@ -547,7 +553,7 @@ public class ReservaDialogoController {
         Window owner = stage.getOwner();
         stage.close();
         if (owner != null) {
-            Pantallas.<ListaEsperaController>ir(owner.getScene().getRoot(), Pantallas.LISTA_ESPERA,
+            Pantallas.<ListaEsperaController>irEnMarcoEncargado(owner.getScene().getRoot(), Pantallas.LISTA_ESPERA,
                     c -> c.mostrar(d, h, null, null, e.getId()));
         }
     }
@@ -555,7 +561,7 @@ public class ReservaDialogoController {
     private void guardarCambios() throws IOException {
         Reservation r = reserva;
         LocalDate d = fecha.getValue();
-        LocalTime h = hora.getValue();
+        LocalTime h = horaElegida();
         int p = personas.getValue();
         String m = mesaElegida();
         List<String> cambios = new ArrayList<>();
@@ -669,7 +675,7 @@ public class ReservaDialogoController {
 
     private String resumen(Reservation r) {
         return r.getCustomerName() + " · " + r.getPartySize() + " personas · " + r.getTime() + " · "
-                + (r.hasTable() ? "mesa " + r.getTableId() : "sin mesa");
+                + (r.hasTable() ? "mesa " + Pantallas.mesaTexto(foto.tables, r.getTableId()) : "sin mesa");
     }
 
     @FXML

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import javafxmlapplication.shared.model.DepositPolicy;
 
 /**
@@ -42,7 +43,7 @@ public class CsvDepositPolicyRepository implements DataRepository<DepositPolicy>
         List<String[]> rows = new ArrayList<>();
         for (DepositPolicy p : records) {
             rows.add(new String[]{
-                String.valueOf(p.isActive()), String.valueOf(p.getAmountPerPerson()),
+                String.valueOf(p.isActive()), String.format(Locale.ROOT, "%.2f", p.getAmountPerPerson()),
                 String.valueOf(p.getMinPartySize()), String.valueOf(p.getCancellationHours())
             });
         }

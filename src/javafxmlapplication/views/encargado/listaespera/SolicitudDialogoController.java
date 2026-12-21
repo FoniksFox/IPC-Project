@@ -18,6 +18,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafxmlapplication.shared.model.DiningZone;
+import javafxmlapplication.shared.model.Shift;
 import javafxmlapplication.shared.service.AvailabilityService;
 import javafxmlapplication.shared.service.BookingRequest;
 import javafxmlapplication.shared.service.ClientValidation;
@@ -42,7 +43,7 @@ public class SolicitudDialogoController {
     private LocalDate dia;
     private BookingRequest resultado;
 
-    public static BookingRequest abrir(Window owner, LocalDate dia, boolean cena) {
+    public static BookingRequest abrir(Window owner, LocalDate dia, Shift turno) {
         try {
             FXMLLoader loader = new FXMLLoader(SolicitudDialogoController.class.getResource("SolicitudDialogo.fxml"));
             Parent root = loader.load();
@@ -55,7 +56,7 @@ public class SolicitudDialogoController {
             c.stage.setTitle("Añadir a la lista de espera");
             c.stage.setScene(new Scene(root));
             c.stage.setResizable(false);
-            c.preparar(dia, cena);
+            c.preparar(dia, turno);
             c.stage.showAndWait();
             return c.resultado;
         } catch (IOException e) {
@@ -64,14 +65,17 @@ public class SolicitudDialogoController {
         }
     }
 
-    private void preparar(LocalDate d, boolean cena) throws IOException {
+    private void preparar(LocalDate d, Shift turno) throws IOException {
+        if (d == null) {
+            d = new RestaurantData().now().toLocalDate();
+        }
         dia = d;
-        cuando.setText("Para el " + d.format(Pantallas.FECHA) + " · " + (cena ? "cena" : "comida"));
+        cuando.setText("Para el " + d.format(Pantallas.FECHA) + " · " + (turno == null ? "sin turno" : turno.getName()));
         personas.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, ClientValidation.MAX_PARTY, 2));
         RestaurantData datos = new RestaurantData();
         List<LocalTime> horas = new ArrayList<>();
         for (LocalTime t : new AvailabilityService().bookableTimes(datos.snapshot(), d)) {
-            if ("CENA".equals(AvailabilityService.shiftKey(t)) == cena) {
+            if (turno == null || (turno.appliesTo(d) && turno.contains(t))) {
                 horas.add(t);
             }
         }

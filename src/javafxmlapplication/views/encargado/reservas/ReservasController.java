@@ -15,6 +15,7 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -23,6 +24,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
@@ -31,8 +33,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafxmlapplication.shared.model.Reservation;
+import javafxmlapplication.shared.model.ReservationChannel;
 import javafxmlapplication.shared.model.ReservationStatus;
-import javafxmlapplication.shared.service.AvailabilityService;
+import javafxmlapplication.shared.model.Shift;
+import javafxmlapplication.shared.model.DiningZone;
 import javafxmlapplication.shared.service.ClientValidation;
 import javafxmlapplication.shared.service.DepositService;
 import javafxmlapplication.shared.service.RestaurantData;
@@ -42,15 +46,21 @@ import javafxmlapplication.views.encargado.historial.HistorialController;
 
 public class ReservasController {
 
-    @FXML private DatePicker fecha;
-    @FXML private ToggleGroup turno;
-    @FXML private ToggleButton comida;
-    @FXML private ToggleButton cena;
-    @FXML private TextField buscar;
+    @FXML private DatePicker fechaDesde;
+    @FXML private DatePicker fechaHasta;
+    @FXML private ToggleButton todosTurnos;
+    @FXML private HBox turnosMenu;
+    @FXML private TextField filtroNombre;
+    @FXML private TextField filtroTelefono;
+    @FXML private TextField filtroCodigo;
+    @FXML private ComboBox<String> filtroZona;
+    @FXML private ComboBox<String> filtroCanal;
+    @FXML private ComboBox<String> filtroEstado;
     @FXML private Label resumen;
     @FXML private TableView<Reservation> tabla;
     @FXML private TableColumn<Reservation, LocalTime> colHora;
     @FXML private TableColumn<Reservation, String> colCodigo;
+    @FXML private TableColumn<Reservation, String> colDia;
     @FXML private TableColumn<Reservation, String> colNombre;
     @FXML private TableColumn<Reservation, String> colTelefono;
     @FXML private TableColumn<Reservation, Integer> colPersonas;
@@ -69,26 +79,32 @@ public class ReservasController {
     private final RestaurantData datos = new RestaurantData();
     private final ReservationService reservas = new ReservationService(datos);
     private Snapshot foto;
+    private final ToggleGroup turno = new ToggleGroup();
+    private List<Shift> turnos = new ArrayList<>();
 
+    @FXML
     private void initialize() {
-        Pantallas.formatoFecha(fecha);
-        LocalDateTime ahora = datos.now();
-        fecha.setValue(ahora.toLocalDate());
-        if (ahora.toLocalTime().isBefore(AvailabilityService.DINNER_START)) {
-            comida.setSelected(true);
-        } else {
-            cena.setSelected(true);
-        }
+        Pantallas.formatoFecha(fechaDesde);
+        Pantallas.formatoFecha(fechaHasta);
+        configurarTurnos();
+        filtroZona.getItems().setAll("Zonas", "Interior", "Terraza");
+        filtroZona.setValue("Zonas");
+        filtroCanal.getItems().setAll("Canales", "App", "Teléfono", "WhatsApp", "En persona");
+        filtroCanal.setValue("Canales");
+        filtroEstado.getItems().setAll("Estados", "Confirmada", "Llegada", "No presentado", "Cancelada");
+        filtroEstado.setValue("Estados");
 
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         colHora.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getTime()));
         colCodigo.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getCode()));
+        colDia.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getDate().format(Pantallas.FECHA)));
         colNombre.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getCustomerName()));
         colTelefono.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.telefono(c.getValue().getPhone())));
         colPersonas.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getPartySize()));
         colZona.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.zona(c.getValue().getPreferredZone())));
         colMesa.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                c.getValue().hasTable() ? c.getValue().getTableId() : "Sin mesa"));
+                c.getValue().hasTable() && foto != null
+                        ? Pantallas.mesaTexto(foto.tables, c.getValue().getTableId()) : "Sin mesa"));
         colCanal.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.canal(c.getValue().getChannel())));
         colSenal.setCellValueFactory(c -> new ReadOnlyStringWrapper(textoSenal(c.getValue())));
         colEstado.setCellValueFactory(c -> new ReadOnlyStringWrapper(textoEstado(c.getValue())));
@@ -135,26 +151,75 @@ public class ReservasController {
         ayudaSeleccion.visibleProperty().bind(sinSeleccion);
         ayudaSeleccion.managedProperty().bind(sinSeleccion);
 
-        turno.selectedToggleProperty().addListener((o, antes, ahora2) -> {
-            if (ahora2 == null) {
-                antes.setSelected(true);
-            } else {
-                refrescar();
+        turno.selectedToggleProperty().addListener((o, antes, ahora2) -> { if (ahora2 != null) refrescar(); });
+        fechaDesde.valueProperty().addListener((o, a, b) -> refrescar());
+        fechaHasta.valueProperty().addListener((o, a, b) -> refrescar());
+        filtroNombre.textProperty().addListener((o, a, b) -> refrescar());
+        filtroTelefono.textProperty().addListener((o, a, b) -> refrescar());
+        filtroCodigo.textProperty().addListener((o, a, b) -> refrescar());
+        filtroZona.valueProperty().addListener((o, a, b) -> refrescar());
+        filtroCanal.valueProperty().addListener((o, a, b) -> refrescar());
+        filtroEstado.valueProperty().addListener((o, a, b) -> refrescar());
+        refrescar();
+    }
+
+    private void configurarTurnos() {
+        try {
+            turnos = datos.snapshot().shifts.stream().filter(Shift::isActive).collect(java.util.stream.Collectors.toList());
+            todosTurnos.setToggleGroup(turno);
+            todosTurnos.setUserData(null);
+            todosTurnos.setSelected(true);
+            for (Shift shift : turnos) {
+                ToggleButton boton = new ToggleButton(shift.getName());
+                boton.getStyleClass().add("shift-toggle");
+                boton.setToggleGroup(turno);
+                boton.setUserData(shift);
+                turnosMenu.getChildren().add(boton);
             }
-        });
-        fecha.valueProperty().addListener((o, a, b) -> refrescar());
-        buscar.textProperty().addListener((o, a, b) -> refrescar());
+        } catch (IOException ex) {
+            estadoBarra.setText("No se pudieron cargar los turnos: " + ex.getMessage());
+        }
+    }
+
+    private Shift turnoSeleccionado() {
+        return turno.getSelectedToggle() == null ? null : (Shift) turno.getSelectedToggle().getUserData();
+    }
+
+    private void seleccionarTurno(LocalTime hora) {
+        for (javafx.scene.Node node : turnosMenu.getChildren()) {
+            ToggleButton boton = (ToggleButton) node;
+            Shift shift = (Shift) boton.getUserData();
+            if (shift.contains(hora)) {
+                boton.setSelected(true);
+                return;
+            }
+        }
+    }
+
+    @FXML
+    private void limpiarFiltros() {
+        fechaDesde.setValue(null);
+        fechaHasta.setValue(null);
+        todosTurnos.setSelected(true);
+        filtroNombre.clear();
+        filtroTelefono.clear();
+        filtroCodigo.clear();
+        filtroZona.setValue("Zonas");
+        filtroCanal.setValue("Canales");
+        filtroEstado.setValue("Estados");
         refrescar();
     }
 
     public void mostrar(Reservation r) {
-        fecha.setValue(r.getDate());
-        if ("CENA".equals(AvailabilityService.shiftKey(r.getTime()))) {
-            cena.setSelected(true);
-        } else {
-            comida.setSelected(true);
-        }
-        buscar.clear();
+        fechaDesde.setValue(r.getDate());
+        fechaHasta.setValue(r.getDate());
+        seleccionarTurno(r.getTime());
+        filtroNombre.clear();
+        filtroTelefono.clear();
+        filtroCodigo.clear();
+        filtroZona.setValue("Zonas");
+        filtroCanal.setValue("Canales");
+        filtroEstado.setValue("Estados");
         refrescar();
         for (Reservation x : tabla.getItems()) {
             if (x.getCode().equals(r.getCode())) {
@@ -173,9 +238,6 @@ public class ReservasController {
     }
 
     private void refrescar() {
-        if (fecha.getValue() == null) {
-            return;
-        }
         String codigoAntes = seleccionada() == null ? null : seleccionada().getCode();
         try {
             foto = datos.snapshot();
@@ -184,22 +246,28 @@ public class ReservasController {
             tabla.getItems().clear();
             return;
         }
-        LocalDate dia = fecha.getValue();
-        String clave = AvailabilityService.shiftKey(Pantallas.horaDeTurno(cena.isSelected()));
-        String texto = buscar.getText() == null ? "" : buscar.getText().trim().toUpperCase();
-        String cifras = ClientValidation.normalizePhone(texto);
+        LocalDate desde = fechaDesde.getValue();
+        LocalDate hasta = fechaHasta.getValue();
+        Shift shift = turnoSeleccionado();
+        String nombre = filtroNombre.getText() == null ? "" : filtroNombre.getText().trim().toLowerCase(java.util.Locale.ROOT);
+        String telefono = filtroTelefono.getText() == null ? "" : ClientValidation.normalizePhone(filtroTelefono.getText());
+        String codigo = filtroCodigo.getText() == null ? "" : filtroCodigo.getText().trim().toUpperCase(java.util.Locale.ROOT);
         List<Reservation> lista = new ArrayList<>();
         for (Reservation r : foto.reservations) {
-            if (!r.getDate().equals(dia) || !AvailabilityService.shiftKey(r.getTime()).equals(clave)) {
+            if ((desde != null && r.getDate().isBefore(desde))
+                    || (hasta != null && r.getDate().isAfter(hasta))
+                    || (shift != null && (!shift.appliesTo(r.getDate()) || !shift.contains(r.getTime())))) {
                 continue;
             }
-            boolean coincide = texto.isEmpty() || r.getCode().toUpperCase().contains(texto)
-                    || (!cifras.isEmpty() && ClientValidation.normalizePhone(r.getPhone()).contains(cifras));
-            if (coincide) {
-                lista.add(r);
-            }
+            if (!nombre.isEmpty() && !r.getCustomerName().toLowerCase(java.util.Locale.ROOT).contains(nombre)) continue;
+            if (!telefono.isEmpty() && !ClientValidation.normalizePhone(r.getPhone()).contains(telefono)) continue;
+            if (!codigo.isEmpty() && !r.getCode().toUpperCase(java.util.Locale.ROOT).contains(codigo)) continue;
+            if (!"Zonas".equals(filtroZona.getValue()) && !Pantallas.zona(r.getPreferredZone()).equals(filtroZona.getValue())) continue;
+            if (!"Canales".equals(filtroCanal.getValue()) && !Pantallas.canal(r.getChannel()).equals(filtroCanal.getValue())) continue;
+            if (!"Estados".equals(filtroEstado.getValue()) && !Pantallas.estado(r.getStatus()).equals(filtroEstado.getValue())) continue;
+            lista.add(r);
         }
-        lista.sort(Comparator.comparing(Reservation::getTime).thenComparing(Reservation::getCode));
+        lista.sort(Comparator.comparing(Reservation::getDate).thenComparing(Reservation::getTime).thenComparing(Reservation::getCode));
         tabla.getItems().setAll(lista);
         for (Reservation r : lista) {
             if (r.getCode().equals(codigoAntes)) {
@@ -211,7 +279,7 @@ public class ReservasController {
         int total = 0;
         int personas = 0;
         int sinMesa = 0;
-        Map<LocalTime, int[]> horas = new TreeMap<>();
+        Map<LocalDateTime, int[]> horas = new TreeMap<>();
         for (Reservation r : lista) {
             if (r.getStatus() == ReservationStatus.CANCELLED) {
                 continue;
@@ -221,14 +289,16 @@ public class ReservasController {
             if (Pantallas.activa(r) && !r.hasTable()) {
                 sinMesa++;
             }
-            int[] h = horas.computeIfAbsent(r.getTime(), k -> new int[2]);
+            int[] h = horas.computeIfAbsent(LocalDateTime.of(r.getDate(), r.getTime()), k -> new int[2]);
             h[0]++;
             h[1] += r.getPartySize();
         }
         resumen.setText(total + (total == 1 ? " reserva · " : " reservas · ") + personas + (personas == 1 ? " persona" : " personas") + (sinMesa > 0 ? " · " + sinMesa + " sin mesa" : ""));
         porHora.getChildren().clear();
-        for (Map.Entry<LocalTime, int[]> h : horas.entrySet()) {
-            Label izq = new Label(h.getKey().toString());
+        for (Map.Entry<LocalDateTime, int[]> h : horas.entrySet()) {
+            Label izq = new Label((desde == null && hasta == null)
+                    ? h.getKey().format(Pantallas.FECHA) + " · " + h.getKey().toLocalTime()
+                    : h.getKey().toLocalTime().toString());
             Label der = new Label(h.getValue()[0] + (h.getValue()[0] == 1 ? " reserva · " : " reservas · ")
                     + h.getValue()[1] + " pers.");
             Pane hueco = new Pane();
@@ -246,10 +316,13 @@ public class ReservasController {
     }
 
     private String textoSenal(Reservation r) {
+        if (DepositService.isPaid(r)) {
+            return "☑ Pagada";
+        }
         if (foto == null || !foto.policy.requiresDeposit(r.getPartySize())) {
             return "—";
         }
-        String importe = String.format("%.0f €", foto.policy.depositFor(r.getPartySize()));
+        String importe = String.format("%.2f €", foto.policy.depositFor(r.getPartySize()));
         return (DepositService.isPaid(r) ? "☑ " : "☐ ") + importe;
     }
 
@@ -263,7 +336,7 @@ public class ReservasController {
 
     @FXML
     private void anadir() {
-        Reservation creada = ReservaDialogoController.nueva(ventana(), fecha.getValue(), cena.isSelected());
+        Reservation creada = ReservaDialogoController.nueva(ventana(), fechaDesde.getValue(), turnoSeleccionado());
         if (creada != null) {
             mostrar(creada);
         } else {
@@ -295,7 +368,7 @@ public class ReservasController {
         }
         boolean ok = Pantallas.confirmar(ventana(), "¿Cancelar la reserva " + r.getCode() + "?",
                 r.getCustomerName() + " · " + r.getPartySize() + " personas · " + r.getDate().format(Pantallas.FECHA_CORTA)
-                        + " " + r.getTime() + " · " + (r.hasTable() ? "mesa " + r.getTableId() : "sin mesa")
+                        + " " + r.getTime() + " · " + (r.hasTable() ? "mesa " + Pantallas.mesaTexto(foto.tables, r.getTableId()) : "sin mesa")
                         + "\nLa reserva pasará a «Cancelada» y la mesa quedará libre." + senal,
                 "Cancelar reserva");
         if (!ok) {
@@ -323,6 +396,6 @@ public class ReservasController {
 
     @FXML
     private void irListaEspera() {
-        Pantallas.ir(tabla, Pantallas.LISTA_ESPERA, null);
+        Pantallas.irEnMarcoEncargado(tabla, Pantallas.LISTA_ESPERA, null);
     }
 }

@@ -179,21 +179,12 @@ public class ReservationService {
         if (r == null || r.getStatus() != ReservationStatus.CONFIRMED) {
             throw new IllegalStateException("Solo se pueden modificar reservas confirmadas.");
         }
-        java.util.Set<String> busy = availability.busyTableIds(s, date, time, code, null);
-        List<String> current = AvailabilityService.tableIdsOf(r.getTableId());
-        boolean keep = !current.isEmpty();
-        int capacity = 0;
-        for (String id : current) {
-            DiningTable t = findTable(s.tables, id);
-            if (t == null || !t.isActive() || busy.contains(id)) {
-                keep = false;
-            } else {
-                capacity += t.getCapacity();
-            }
-        }
+        String currentId = String.join("+", AvailabilityService.expandTableIds(s, r.getTableId()));
+        boolean keep = !currentId.isEmpty() && availability.options(s, date, time, partySize,
+                r.getPreferredZone(), code, null).stream().anyMatch(a -> a.id().equals(currentId));
         String newTable;
-        if (keep && capacity >= partySize) {
-            newTable = r.getTableId();
+        if (keep) {
+            newTable = currentId;
         } else {
             TableAssignment best = availability.best(s, date, time, partySize, r.getPreferredZone(), code, null);
             if (best == null) {
