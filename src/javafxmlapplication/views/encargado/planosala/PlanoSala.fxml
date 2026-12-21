@@ -9,8 +9,6 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.ToggleButton?>
-<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
@@ -33,11 +31,7 @@
                 <Label text="Turno">
                     <HBox.margin><Insets left="10"/></HBox.margin>
                 </Label>
-                <fx:define>
-                    <ToggleGroup fx:id="shiftGroup"/>
-                </fx:define>
-                <ToggleButton fx:id="lunchToggle" text="Comida" toggleGroup="$shiftGroup" styleClass="shift-toggle" selected="true"/>
-                <ToggleButton fx:id="dinnerToggle" text="Cena" toggleGroup="$shiftGroup" styleClass="shift-toggle"/>
+                <HBox fx:id="shiftMenu" spacing="4"/>
                 <Label text="Zona">
                     <HBox.margin><Insets left="10"/></HBox.margin>
                 </Label>

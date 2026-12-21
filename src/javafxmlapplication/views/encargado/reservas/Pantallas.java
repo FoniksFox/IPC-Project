@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.layout.StackPane;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
@@ -27,6 +28,7 @@ import javafxmlapplication.shared.model.WaitlistEntry;
 import javafxmlapplication.shared.model.WaitlistStatus;
 import javafxmlapplication.shared.service.AvailabilityService;
 import javafxmlapplication.shared.service.ClientValidation;
+import javafxmlapplication.shared.service.RestaurantData;
 import javafxmlapplication.shared.service.RestaurantData.Snapshot;
 
 public final class Pantallas {
@@ -53,6 +55,29 @@ public final class Pantallas {
                 preparar.accept(loader.getController());
             }
             origen.getScene().setRoot(vista);
+        } catch (IOException e) {
+            error(origen.getScene().getWindow(), "No se ha podido abrir la pantalla", e.getMessage());
+        }
+    }
+
+    /**
+     * Cambia el contenido dentro del marco del encargado cuando está abierto.
+     * Si la vista se abrió de forma aislada, conserva la navegación anterior.
+     */
+    public static <T> void irEnMarcoEncargado(Node origen, String ruta, Consumer<T> preparar) {
+        try {
+            Parent raiz = origen.getScene().getRoot();
+            Node host = raiz.lookup("#contentHost");
+            FXMLLoader loader = new FXMLLoader(Pantallas.class.getResource(ruta));
+            Parent vista = loader.load();
+            if (preparar != null) {
+                preparar.accept(loader.getController());
+            }
+            if (host instanceof StackPane) {
+                ((StackPane) host).getChildren().setAll(vista);
+            } else {
+                origen.getScene().setRoot(vista);
+            }
         } catch (IOException e) {
             error(origen.getScene().getWindow(), "No se ha podido abrir la pantalla", e.getMessage());
         }
@@ -163,6 +188,13 @@ public final class Pantallas {
     }
 
     public static String turno(LocalTime hora) {
+        try {
+            for (javafxmlapplication.shared.model.Shift shift : new RestaurantData().snapshot().shifts) {
+                if (shift.isActive() && shift.contains(hora)) return shift.getName();
+            }
+        } catch (IOException ignored) {
+            // Fallback for dialogs that still need to show a readable shift label.
+        }
         return "COMIDA".equals(AvailabilityService.shiftKey(hora)) ? "Comida" : "Cena";
     }
 
@@ -203,5 +235,10 @@ public final class Pantallas {
             }
         }
         return null;
+    }
+
+    public static String mesaTexto(List<DiningTable> mesas, String id) {
+        DiningTable mesa = mesa(mesas, id);
+        return mesa == null ? id : mesa.getDisplayId();
     }
 }

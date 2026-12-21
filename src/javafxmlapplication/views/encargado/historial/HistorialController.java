@@ -49,6 +49,7 @@ public class HistorialController {
     @FXML private TableColumn<Reservation, String> colNotas;
 
     private final RestaurantData datos = new RestaurantData();
+    private Snapshot foto;
     private String telefonoActual;
     private String codigoOrigen;
 
@@ -63,7 +64,8 @@ public class HistorialController {
         colCodigo.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getCode()));
         colPersonas.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getPartySize()));
         colZona.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.zona(c.getValue().getPreferredZone())));
-        colMesa.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().hasTable() ? c.getValue().getTableId() : "—"));
+        colMesa.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().hasTable() && foto != null
+                ? Pantallas.mesaTexto(foto.tables, c.getValue().getTableId()) : "—"));
         colCanal.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.canal(c.getValue().getChannel())));
         colEstado.setCellValueFactory(c -> new ReadOnlyStringWrapper(Pantallas.estado(c.getValue().getStatus())));
         colNotas.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getNotes()));
@@ -85,6 +87,7 @@ public class HistorialController {
         Snapshot s;
         try {
             s = datos.snapshot();
+            foto = s;
         } catch (IOException e) {
             vacio(e.getMessage());
             return;
@@ -191,11 +194,11 @@ public class HistorialController {
 
     @FXML
     private void volver() {
-        Pantallas.ir(tabla, Pantallas.RESERVAS, null);
+        Pantallas.irEnMarcoEncargado(tabla, Pantallas.RESERVAS, null);
     }
 
     @FXML
     private void irListaEspera() {
-        Pantallas.ir(tabla, Pantallas.LISTA_ESPERA, null);
+        Pantallas.irEnMarcoEncargado(tabla, Pantallas.LISTA_ESPERA, null);
     }
 }

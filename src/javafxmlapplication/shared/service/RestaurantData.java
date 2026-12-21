@@ -100,6 +100,18 @@ public class RestaurantData {
         reservationRepo.saveAll(reservations);
     }
 
+    public void saveTables(List<DiningTable> tables) throws IOException {
+        tableRepo.saveAll(tables);
+    }
+
+    public void saveShifts(List<Shift> shifts) throws IOException {
+        shiftRepo.saveAll(shifts);
+    }
+
+    public void saveDepositPolicy(DepositPolicy policy) throws IOException {
+        policyRepo.saveAll(Arrays.asList(policy));
+    }
+
     public void saveWaitlist(List<WaitlistEntry> waitlist) throws IOException {
         waitlistRepo.saveAll(waitlist);
     }

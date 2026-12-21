@@ -1,3 +1,186 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the restaurant settings view. */
+.config-root {
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+    -fx-background-color: white;
+}
+
+.config-tabs {
+    -fx-background-color: #eeeeee;
+    -fx-border-color: transparent transparent #cccccc transparent;
+    -fx-padding: 7 16 7 16;
+}
+.config-tabs .toggle-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 5 0 7 0;
+    -fx-text-fill: #555555;
+}
+.config-tabs .toggle-button:selected {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #222222 transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-text-fill: #222222;
+    -fx-font-weight: bold;
+}
+
+.config-content {
+    -fx-padding: 16;
+    -fx-background-color: white;
+}
+.section-heading {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+.zone-heading {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 7 5 7;
+    -fx-background-color: #f2f2f2;
+}
+.config-side {
+    -fx-padding: 16;
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent transparent #cccccc;
+    -fx-border-width: 0 0 0 1;
+}
+.panel-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+.table-detail {
+    -fx-padding: 9;
+    -fx-background-color: #f5f5f5;
+    -fx-border-color: #dddddd;
+    -fx-alignment: top-left;
+}
+.hint {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+.primary-button {
+    -fx-background-color: #222222;
+    -fx-text-fill: white;
+    -fx-background-radius: 0;
+    -fx-padding: 8 12 8 12;
+    -fx-font-weight: bold;
+}
+.secondary-button {
+    -fx-background-color: white;
+    -fx-border-color: #bbbbbb;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-padding: 7 12 7 12;
+}
+.primary-button:hover {
+    -fx-background-color: #444444;
+    -fx-cursor: hand;
+}
+.primary-button:pressed {
+    -fx-background-color: #111111;
+    -fx-translate-y: 1;
+}
+.secondary-button:hover {
+    -fx-background-color: #eeeeee;
+    -fx-border-color: #777777;
+    -fx-cursor: hand;
+}
+.secondary-button:pressed {
+    -fx-background-color: #dddddd;
+    -fx-translate-y: 1;
+}
+.secondary-button:disabled {
+    -fx-opacity: 0.4;
+}
+.table-view {
+    -fx-border-color: #cccccc;
+}
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+}
+.table-row-cell {
+    -fx-cell-size: 32px;
+}
+.table-row-cell:selected {
+    -fx-background-color: #3a6fb0;
+}
+.table-row-cell:selected .text {
+    -fx-fill: white;
+}
+
+.shift-card {
+    -fx-padding: 12 14 12 14;
+    -fx-border-color: #cccccc;
+    -fx-border-width: 1;
+    -fx-background-color: white;
+}
+.shift-feedback {
+    -fx-padding: 8 10 8 10;
+    -fx-border-width: 1;
+}
+.shift-success {
+    -fx-background-color: #e8f4eb;
+    -fx-border-color: #91c69d;
+    -fx-text-fill: #205a2d;
+}
+.shift-pending {
+    -fx-background-color: #fff6dd;
+    -fx-border-color: #e5cc7e;
+    -fx-text-fill: #664f00;
+}
+.shift-error {
+    -fx-background-color: #fdecec;
+    -fx-border-color: #d99a9a;
+    -fx-text-fill: #8d1d1d;
+}
+.shift-title-row .label {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+.day-selector {
+    -fx-padding: 4 6 4 6;
+    -fx-border-color: #cccccc;
+    -fx-background-color: white;
+}
+.day-selector:selected {
+    -fx-font-weight: bold;
+}
+
+.policy-banner {
+    -fx-max-width: 780px;
+    -fx-padding: 12 14 12 14;
+    -fx-border-color: #cccccc;
+    -fx-background-color: #fafafa;
+}
+.policy-fields {
+    -fx-padding: 70 0 16 0;
+}
+.policy-footer {
+    -fx-padding: 10 0 0 0;
+}
+.signal-feedback {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: #f3f3f3;
+    -fx-border-color: #d6d6d6;
+    -fx-text-fill: #444444;
+}
+.signal-success {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: #e8f4eb;
+    -fx-border-color: #91c69d;
+    -fx-text-fill: #205a2d;
+}
+.signal-pending {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: #fff6dd;
+    -fx-border-color: #e5cc7e;
+    -fx-text-fill: #664f00;
+}
+.signal-error {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: #fdecec;
+    -fx-border-color: #d99a9a;
+    -fx-text-fill: #8d1d1d;
+}

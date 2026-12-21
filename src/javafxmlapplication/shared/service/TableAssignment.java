@@ -30,12 +30,14 @@ public final class TableAssignment {
 
     /** Código para guardar en la reserva: "M5" o "M3+M4". */
     public String id() {
-        return tables.stream().map(DiningTable::getId).collect(Collectors.joining("+"));
+        return tables.stream()
+                .flatMap(t -> t.isCombination() ? t.getComponentIds().stream() : java.util.stream.Stream.of(t.getId()))
+                .collect(Collectors.joining("+"));
     }
 
     /** Texto para mostrar: "M5" o "M3 y M4". */
     public String label() {
-        return tables.stream().map(DiningTable::getId).collect(Collectors.joining(" y "));
+        return tables.stream().map(DiningTable::getDisplayId).collect(Collectors.joining(" y "));
     }
 
     public DiningZone zone() {

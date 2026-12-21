@@ -51,8 +51,8 @@
             <DatePicker fx:id="fecha" maxWidth="Infinity"/>
         </VBox>
         <VBox spacing="4" HBox.hgrow="ALWAYS">
-            <Label text="Hora *" styleClass="field-label"/>
-            <ComboBox fx:id="hora" maxWidth="Infinity" promptText="--:--"/>
+            <Label text="Hora * (24 h)" styleClass="field-label"/>
+            <TextField fx:id="hora" maxWidth="Infinity" promptText="HH:mm"/>
         </VBox>
         <VBox spacing="4" HBox.hgrow="ALWAYS">
             <Label text="N.º personas *" styleClass="field-label"/>

@@ -27,16 +27,16 @@ public final class MesaLiberada {
             return;
         }
         AvailabilityService disponibilidad = new AvailabilityService();
-        String clave = AvailabilityService.shiftKey(hora);
         int caben = 0;
         for (WaitlistEntry e : s.waitlist) {
-            boolean mismoTurno = e.getDate().equals(dia) && AvailabilityService.shiftKey(e.getDesiredTime()).equals(clave);
+            boolean mismoTurno = e.getDate().equals(dia)
+                    && AvailabilityService.sameConfiguredShift(s, dia, hora, e.getDesiredTime());
             if (mismoTurno && e.getStatus() == WaitlistStatus.WAITING
                     && disponibilidad.best(s, e.getDate(), e.getDesiredTime(), e.getPartySize(), e.getZone(), null, e.getId()) != null) {
                 caben++;
             }
         }
-        String cabecera = "La mesa " + mesa + " ha quedado libre";
+        String cabecera = "La mesa " + Pantallas.mesaTexto(s.tables, mesa) + " ha quedado libre";
         if (caben == 0) {
             Pantallas.info(origen.getScene().getWindow(), cabecera,
                     motivo + "\nNo hay ninguna solicitud de la lista de espera de este turno que quepa.");

@@ -1,5 +1,6 @@
 package javafxmlapplication.shared.model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,8 +12,13 @@ public class DiningTable {
     private String id;
     private DiningZone zone;
     private int capacity;
-    /** Códigos de las mesas adyacentes, de la misma zona, con las que se puede unir. */
-    private List<String> joinableWith = new ArrayList<>();
+    private String description = "";
+    /** Códigos de las mesas originales si esta mesa es una unión configurada. */
+    private List<String> componentIds = new ArrayList<>();
+    /** Unión efectiva desde esta fecha (inclusive); null means no lower bound. */
+    private LocalDate validFrom;
+    /** Unión effective through this date (inclusive); null means no upper bound. */
+    private LocalDate validUntil;
     private boolean active = true;
 
     public DiningTable() {
@@ -33,9 +39,29 @@ public class DiningTable {
     public int getCapacity() { return capacity; }
     public void setCapacity(int capacity) { this.capacity = capacity; }
 
-    public List<String> getJoinableWith() { return joinableWith; }
-    public void setJoinableWith(List<String> joinableWith) {
-        this.joinableWith = joinableWith == null ? new ArrayList<>() : joinableWith;
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description == null ? "" : description; }
+
+    public java.util.List<String> getComponentIds() { return componentIds; }
+    public void setComponentIds(List<String> componentIds) {
+        this.componentIds = componentIds == null ? new ArrayList<>() : new ArrayList<>(componentIds);
+    }
+
+    public LocalDate getValidFrom() { return validFrom; }
+    public void setValidFrom(LocalDate validFrom) { this.validFrom = validFrom; }
+
+    public LocalDate getValidUntil() { return validUntil; }
+    public void setValidUntil(LocalDate validUntil) { this.validUntil = validUntil; }
+
+    public boolean isActiveOn(LocalDate date) {
+        return active && (validFrom == null || !date.isBefore(validFrom))
+                && (validUntil == null || !date.isAfter(validUntil));
+    }
+
+    public boolean isCombination() { return !componentIds.isEmpty(); }
+
+    public String getDisplayId() {
+        return isCombination() ? String.join("+", componentIds) : id;
     }
 
     public boolean isActive() { return active; }
@@ -43,6 +69,6 @@ public class DiningTable {
 
     @Override
     public String toString() {
-        return id + " (" + capacity + " pers.)";
+        return getDisplayId() + " (" + capacity + " pers.)";
     }
 }

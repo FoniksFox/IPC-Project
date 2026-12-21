@@ -7,6 +7,7 @@ package javafxmlapplication;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Locale;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -18,6 +19,7 @@ public class JavaFXMLApplication extends Application {
     
     @Override
     public void start(Stage stage) throws IOException {
+        Locale.setDefault(Locale.forLanguageTag("es-ES"));
         URL startScreen = getClass().getResource(
                 "/javafxmlapplication/views/inicio/Inicio.fxml");
         Parent root = FXMLLoader.load(startScreen);

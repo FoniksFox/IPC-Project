@@ -4,36 +4,38 @@ Prototipo JavaFX para gestionar las reservas de un restaurante (Tema 3).
 
 ## Requisitos
 
-- JDK 21 y JavaFX SDK 22
+- JDK 21 y JavaFX SDK 22.0.1
 - Apache NetBeans 26
 - Scene Builder 22 (opcional, para editar los archivos FXML)
 
 ## Organización
 
+- `views/inicio/`: selección de interfaz.
 - `views/cliente/`: pantallas de la parte cliente, simulada en una ventana de móvil.
 - `views/encargado/`: plano de sala, reservas, lista de espera y configuración.
 - Cada pantalla tiene su FXML, controlador y CSS. Los estilos comunes están en `shared/ui/styles/common.css`.
 - `shared/model/`: objetos que se usarán en las dos partes.
 - `shared/ui/components/`: componentes FXML reutilizables.
-- `data/DataRepository.java`: contrato para cargar y guardar datos. `CsvTableRepository` y `CsvReservationRepository` lo implementan con CSV.
-- `data/` (en la raíz del proyecto): ficheros de datos `mesas.csv` y `reservas.csv`, separados por `;`.
+- `data/DataRepository.java`: contrato para cargar y guardar datos. Los repositorios CSV persisten mesas, reservas, clientes, turnos, lista de espera y política de señal.
+- `data/` (en la raíz del proyecto): ficheros CSV separados por `;`.
 
-La idea es tener una sola aplicación con una parte para clientes y otra para el encargado. De momento, las pantallas nuevas son esqueletos y todavía no están conectadas a la ventana inicial. No se usará servidor ni base de datos; para la versión final, los datos se leerán y guardarán en archivos CSV o JSON.
+La aplicación inicia con la selección entre cliente y encargado. El menú horizontal del encargado abre el plano de sala, reservas, lista de espera y configuración; el historial se abre desde Reservas. No se usa servidor ni base de datos.
 
 ## Datos
 
 Los datos se guardan en la carpeta `data/` de la raíz del proyecto. Al ejecutar desde NetBeans, la carpeta de trabajo es la del proyecto, así que la aplicación los encuentra sin configurar nada.
 
-- `data/mesas.csv`: `id;zona;capacidad;unibleCon;activa`. Las mesas con las que se puede unir se separan con `|` (por ejemplo, `M4`).
+- `data/mesas.csv`: `id;zona;capacidad;activa;componentes;descripcion;vigenteDesde;vigenteHasta`. `componentes` identifica una mesa unida (`M1|M2`); las fechas de vigencia son inclusivas. Si `vigenteHasta` está vacío, la unión se mantiene hasta eliminarla; las mesas originales se pueden usar fuera de ese periodo. `descripcion` guarda notas sobre cada mesa.
 - `data/reservas.csv`: `codigo;nombre;telefono;fecha;hora;comensales;zona;canal;estado;mesa;observaciones`. La mesa va vacía si la reserva no tiene mesa, y dos mesas unidas se guardan como `M3+M4`.
+- `data/clientes.csv`, `data/listaespera.csv`, `data/senal.csv` y `data/turnos.csv`: datos de clientes, lista de espera, políticas de señal y turnos.
 
-Los datos actuales son de prueba (18 de diciembre de 2026). Se sustituirán por el fichero de ejemplo del profesor.
+Los datos actuales son ficticios y están preparados para probar un restaurante de 20 mesas, sus dos zonas, turnos, reservas, lista de espera y política de señal.
 
 ## Parte 2: Plano de sala y asignación de mesas
 
 Pantalla en `views/encargado/planosala/` (`PlanoSala.fxml`, `PlanoSalaController.java` y `plano-sala.css`).
 
-**Cómo probarla:** mientras la ventana principal no enlace con las pantallas, se abre con el lanzador provisional `PruebaPlanoSala.java`.
+**Cómo probarla:** abre «Encargado» en la pantalla inicial y selecciona «Plano de sala».
 
 **Qué hace:**
 
@@ -49,16 +51,20 @@ Pantalla en `views/encargado/planosala/` (`PlanoSala.fxml`, `PlanoSalaController
 
 Pantallas en `views/encargado/reservas/`, `views/encargado/historial/` y `views/encargado/listaespera/`.
 
-**Cómo probarla:** mientras la ventana principal no enlace con las pantallas, se abre con el lanzador provisional `PruebaReservas.java` (clic derecho › Run File). Desde la cabecera se pasa de «Reservas» a «Lista de espera».
+**Cómo probarla:** abre «Encargado» en la pantalla inicial y selecciona «Reservas» o «Lista de espera». El historial se abre desde «Historial cliente» en Reservas.
 
 **Qué hace:**
 
-- «Consultar lista de reservas»: reservas del día y turno elegidos, ordenadas por hora, con buscador por teléfono o código. Las reservas confirmadas que llevan 15 minutos o más sin llegar se destacan; las canceladas y no presentadas salen en gris. Los botones «Ver y modificar», «Cancelar reserva» e «Historial cliente» se activan al seleccionar una reserva. A la derecha, el resumen de reservas por hora.
-- «Añadir reserva» y «Ver y modificar reserva» (ventana emergente, el mismo formulario con los datos rellenos): el teléfono de un cliente conocido rellena su nombre y su correo; la mesa solo ofrece las libres para ese día, turno, personas y zona (usa `AvailabilityService`, también parejas de mesas unidas); la señal se calcula con la política de `senal.csv`. Si no queda ninguna mesa, ofrece apuntar al cliente en la lista de espera. Los cambios se confirman mostrando lo que cambia.
+- «Consultar lista de reservas»: filtros independientes de rango de fechas, turno, nombre, teléfono, código, zona, canal y estado. Las reservas confirmadas que llevan 15 minutos o más sin llegar se destacan; las canceladas y no presentadas salen en gris. Los botones «Ver y modificar», «Cancelar reserva» e «Historial cliente» se activan al seleccionar una reserva. A la derecha, el resumen de reservas por hora.
+- «Añadir reserva» y «Ver y modificar reserva» (ventana emergente, el mismo formulario con los datos rellenos): el teléfono de un cliente conocido rellena su nombre y su correo; la mesa solo ofrece las libres para ese día, turno, personas y zona (usa `AvailabilityService`, también parejas y uniones configuradas vigentes); la señal se calcula con la política de `senal.csv`. Si no queda ninguna mesa, avisa para revisar el plano antes de ofrecer apuntarse a la lista de espera. Los cambios se confirman mostrando lo que cambia.
 - El estado solo se cambia desde «Ver y modificar reserva»: «Marcar llegada» y «Marcar no presentado» (se activa a los 30 minutos de la hora de la reserva). Al cancelar o marcar no presentado, avisa de cuántas solicitudes de la lista de espera caben en las mesas libres y ofrece ir a la lista.
 - «Consultar historial»: reservas de un cliente buscando por teléfono o por código, con el total de no presentados y cancelaciones, y filtro por periodo. Solo consulta.
-- «Gestionar lista de espera»: solicitudes del día y turno por orden de llegada, mesas libres del turno y ★ en las que caben. «Quitar de la lista» y «Dar mesa» se activan al seleccionar una solicitud. «Dar mesa» pide confirmación, crea la reserva confirmada con la mesa elegida, quita la solicitud y abre la reserva.
+- «Gestionar lista de espera»: filtros independientes de rango de fechas, turno, nombre, teléfono, zona y estado; solicitudes ordenadas por momento de inscripción, mesas libres del turno y ★ en las que caben. «Quitar de la lista» y «Dar mesa» se activan al seleccionar una solicitud. «Dar mesa» pide confirmación, crea la reserva confirmada con la mesa elegida, quita la solicitud y abre la reserva.
 - Los cambios se guardan en `data/reservas.csv`, `data/listaespera.csv` y `data/clientes.csv`.
+
+## Configuración del restaurante
+
+En `views/encargado/configuracion/` se administran mesas por zona (incluidas notas, estado y reservas/ofertas activas), uniones de mesas de la misma zona con rango de fechas, turnos y política de señal. Los turnos con días compartidos no pueden solaparse. Los datos se guardan en `data/mesas.csv`, `data/turnos.csv` y `data/senal.csv`.
 
 ## Uso de herramientas de IA
 
