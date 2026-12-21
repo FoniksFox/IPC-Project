@@ -1,3 +1,21 @@
 @import url("../../shared/ui/styles/common.css");
 
-/* Styles specific to the role selection screen. */
+.root {
+    -fx-background-color: linear-gradient(to bottom right, -fx-app-bg, -fx-brand-soft);
+}
+
+.page-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+
+.subtitle {
+    -fx-font-size: 15px;
+}
+
+.primary-button,
+.secondary-button {
+    -fx-font-size: 14px;
+    -fx-padding: 12 18 12 18;
+}

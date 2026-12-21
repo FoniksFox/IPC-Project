@@ -1,3 +1,70 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the customer dialogs. */
+.cliente-root.dialog {
+    -fx-background-color: -fx-surface;
+}
+
+.top-bar {
+    -fx-background-color: -fx-brand-dark;
+    -fx-min-height: 48px;
+    -fx-padding: 8 12 8 14;
+}
+
+.top-title {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.close-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-padding: 4 7 4 7;
+}
+
+.close-button:hover {
+    -fx-background-color: rgba(255,255,255,0.12);
+}
+
+.dialog-body {
+    -fx-padding: 16;
+    -fx-background-color: -fx-surface;
+}
+
+.hint-label {
+    -fx-text-fill: -fx-muted;
+    -fx-font-size: 12px;
+}
+
+.section-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+
+.summary-big {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+
+.frame {
+    -fx-background-color: -fx-surface-soft;
+    -fx-border-color: -fx-border;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 11;
+}
+
+.error-label {
+    -fx-background-color: -fx-danger-soft;
+    -fx-background-radius: 7px;
+    -fx-padding: 8 10 8 10;
+}
+
+.btn-small {
+    -fx-font-size: 12px;
+    -fx-padding: 6 10 6 10;
+}

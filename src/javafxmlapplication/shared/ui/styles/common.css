@@ -1,1 +1,275 @@
-/* Shared application styles. */
+/* Global palette. JavaFX looked-up colors keep every screen in the same visual system. */
+.root {
+    -fx-app-bg: #f4f6f3;
+    -fx-surface: #ffffff;
+    -fx-surface-soft: #edf2ee;
+    -fx-surface-hover: #e5eee8;
+    -fx-row-alt: #fafcf9;
+    -fx-ink: #20302b;
+    -fx-muted: #687871;
+    -fx-brand: #286957;
+    -fx-brand-dark: #1d5143;
+    -fx-brand-soft: #e2eee8;
+    -fx-brand-pressed: #173f34;
+    -fx-accent: #d58a55;
+    -fx-border: #d6dfd9;
+    -fx-border-strong: #b9c9c0;
+    -fx-focus: #6cae98;
+    -fx-success: #2f7654;
+    -fx-success-soft: #e7f3eb;
+    -fx-success-border: #b9d8c2;
+    -fx-reserved-bg: #e7effb;
+    -fx-reserved-border: #7e9bc5;
+    -fx-reserved-ink: #304f7c;
+    -fx-occupied-bg: #e4e9e6;
+    -fx-occupied-border: #75847c;
+    -fx-occupied-ink: #35423b;
+    -fx-warning: #9a6a18;
+    -fx-warning-soft: #fff3d9;
+    -fx-warning-border: #e7d19c;
+    -fx-danger: #a63d3d;
+    -fx-danger-soft: #f9e9e7;
+    -fx-danger-border: #e3b9b4;
+
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+    -fx-text-fill: -fx-ink;
+    -fx-background-color: -fx-app-bg;
+}
+
+.label {
+    -fx-text-fill: -fx-ink;
+}
+
+.button {
+    -fx-background-color: -fx-surface;
+    -fx-text-fill: -fx-ink;
+    -fx-background-radius: 9px;
+    -fx-border-color: -fx-border;
+    -fx-border-radius: 9px;
+    -fx-padding: 8 13 8 13;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -fx-surface-hover;
+    -fx-border-color: -fx-border-strong;
+}
+
+.button:pressed {
+    -fx-translate-y: 1;
+}
+
+.button:disabled {
+    -fx-opacity: 0.52;
+    -fx-cursor: default;
+}
+
+.text-field,
+.text-area,
+.combo-box,
+.date-picker,
+.spinner {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: -fx-border;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-text-fill: -fx-ink;
+}
+
+.text-field,
+.combo-box,
+.date-picker,
+.spinner {
+    -fx-padding: 2 7 2 7;
+    -fx-min-height: 34px;
+}
+
+.date-picker {
+    -fx-padding: 0;
+}
+
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 6 8 6 8;
+}
+
+.date-picker > .text-field:focused {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.text-field:focused,
+.text-area:focused,
+.combo-box:focused,
+.date-picker:focused,
+.spinner:focused {
+    -fx-border-color: -fx-focus;
+    -fx-border-width: 1.5px;
+}
+
+.text-area .content {
+    -fx-background-color: -fx-surface;
+    -fx-background-radius: 8px;
+}
+
+.check-box,
+.radio-button {
+    -fx-text-fill: -fx-ink;
+}
+
+.check-box .box,
+.radio-button .radio {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: -fx-border-strong;
+}
+
+.check-box:selected .mark,
+.radio-button:selected .dot {
+    -fx-background-color: -fx-brand;
+}
+
+.table-view,
+.list-view {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: -fx-border;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 1px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -fx-surface-soft;
+    -fx-background-radius: 9px 9px 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -fx-border transparent;
+    -fx-size: 36px;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-muted;
+    -fx-alignment: center-left;
+}
+
+.table-row-cell,
+.list-cell {
+    -fx-background-color: -fx-surface;
+    -fx-text-fill: -fx-ink;
+    -fx-border-color: transparent transparent -fx-border transparent;
+}
+
+.table-row-cell:odd,
+.list-cell:odd {
+    -fx-background-color: -fx-row-alt;
+}
+
+.table-row-cell:selected,
+.list-cell:selected {
+    -fx-background-color: -fx-brand-soft;
+}
+
+.table-row-cell:selected .text,
+.list-cell:selected .text {
+    -fx-fill: -fx-brand-dark;
+}
+
+/* Keep the selected value inside a ComboBox neutral; reserve the brand fill for popups. */
+.combo-box > .list-cell,
+.combo-box > .list-cell:selected {
+    -fx-background-color: transparent;
+    -fx-text-fill: -fx-ink;
+}
+
+.combo-box-base > .arrow-button,
+.date-picker > .arrow-button {
+    -fx-background-color: -fx-surface-soft;
+    -fx-border-color: transparent transparent transparent -fx-border;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0 7px 7px 0;
+    -fx-padding: 0 9 0 9;
+}
+
+.combo-box-base > .arrow-button:hover,
+.date-picker > .arrow-button:hover {
+    -fx-background-color: -fx-surface-hover;
+}
+
+.combo-box-base > .arrow-button > .arrow,
+.date-picker > .arrow-button > .arrow {
+    -fx-background-color: -fx-muted;
+}
+
+.combo-box-popup .list-cell:filled:selected,
+.combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: -fx-brand;
+    -fx-text-fill: white;
+}
+
+.combo-box-popup .list-cell:filled:selected .text,
+.combo-box-popup .list-cell:filled:hover .text {
+    -fx-fill: white;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.separator *.line {
+    -fx-border-color: -fx-border;
+}
+
+.tooltip {
+    -fx-background-color: -fx-ink;
+    -fx-text-fill: white;
+    -fx-background-radius: 6px;
+    -fx-padding: 7 10 7 10;
+}
+
+.primary-button {
+    -fx-background-color: -fx-brand;
+    -fx-border-color: -fx-brand;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.primary-button:hover {
+    -fx-background-color: -fx-brand-dark;
+    -fx-border-color: -fx-brand-dark;
+}
+
+.secondary-button {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: -fx-border-strong;
+    -fx-text-fill: -fx-ink;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -fx-surface-soft;
+}
+
+.hint,
+.hint-label,
+.subtitle {
+    -fx-text-fill: -fx-muted;
+}
+
+.field-error,
+.field-error:focused {
+    -fx-border-color: -fx-danger;
+    -fx-border-width: 1.5px;
+}
+
+.error-text,
+.error-label {
+    -fx-text-fill: -fx-danger;
+}

@@ -1,3 +1,66 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the customer reservation view. */
+.cliente-root {
+    -fx-background-color: -fx-app-bg;
+}
+
+.top-bar {
+    -fx-background-color: -fx-brand-dark;
+    -fx-min-height: 54px;
+    -fx-padding: 10 16 10 16;
+}
+
+.top-title {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.back-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-padding: 0 8 0 8;
+}
+
+.back-button:hover {
+    -fx-background-color: rgba(255,255,255,0.12);
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-muted;
+}
+
+.hint-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -fx-muted;
+}
+
+.frame {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: -fx-border;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10;
+}
+
+.separator-line {
+    -fx-background-color: -fx-border;
+    -fx-pref-height: 1px;
+}
+
+.error-label {
+    -fx-background-color: -fx-danger-soft;
+    -fx-background-radius: 7px;
+    -fx-padding: 8 10 8 10;
+    -fx-font-size: 12px;
+}

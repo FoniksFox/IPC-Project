@@ -1,3 +1,44 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the customer's reservations view. */
+.cliente-root {
+    -fx-background-color: -fx-app-bg;
+}
+
+.top-bar {
+    -fx-background-color: -fx-brand-dark;
+    -fx-min-height: 54px;
+    -fx-padding: 10 16 10 16;
+}
+
+.top-title {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.back-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-padding: 0 8 0 8;
+}
+
+.back-button:hover {
+    -fx-background-color: rgba(255,255,255,0.12);
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+
+.hint-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -fx-muted;
+}
+
+.primary-button {
+    -fx-padding: 9 14 9 14;
+}

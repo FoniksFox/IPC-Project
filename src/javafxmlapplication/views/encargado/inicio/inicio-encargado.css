@@ -1,3 +1,42 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the staff home view. */
+.staff-layout {
+    -fx-background-color: -fx-app-bg;
+}
+
+.staff-layout .top-bar {
+    -fx-background-color: -fx-brand-dark;
+    -fx-padding: 12 24 12 24;
+}
+
+.brand-title {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.navigation-bar {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: transparent transparent -fx-border transparent;
+    -fx-padding: 8 20 8 20;
+}
+
+.navigation-bar .toggle-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -fx-muted;
+    -fx-font-weight: bold;
+    -fx-padding: 9 14 9 14;
+}
+
+.navigation-bar .toggle-button:hover {
+    -fx-background-color: -fx-surface-soft;
+    -fx-background-radius: 8px;
+}
+
+.navigation-bar .toggle-button:selected {
+    -fx-background-color: -fx-brand-soft;
+    -fx-text-fill: -fx-brand-dark;
+    -fx-border-color: transparent transparent -fx-brand transparent;
+    -fx-border-width: 0 0 2px 0;
+}

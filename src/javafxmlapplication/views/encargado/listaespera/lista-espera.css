@@ -2,4 +2,5 @@
 
 .table-row-cell.row-fits .text {
     -fx-font-weight: bold;
+    -fx-fill: -fx-success;
 }

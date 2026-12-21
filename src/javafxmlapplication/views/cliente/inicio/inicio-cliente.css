@@ -1,3 +1,58 @@
 @import url("../../../shared/ui/styles/common.css");
 
-/* Styles specific to the customer home view. */
+.cliente-root {
+    -fx-background-color: -fx-app-bg;
+}
+
+.top-bar {
+    -fx-background-color: -fx-brand-dark;
+    -fx-min-height: 54px;
+    -fx-padding: 10 16 10 16;
+}
+
+.top-title {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.back-button,
+.close-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-padding: 0 8 0 8;
+}
+
+.back-button:hover,
+.close-button:hover {
+    -fx-background-color: rgba(255,255,255,0.12);
+}
+
+.btn-small {
+    -fx-font-size: 12px;
+    -fx-padding: 6 10 6 10;
+}
+
+.logo {
+    -fx-fill: -fx-brand-soft;
+    -fx-stroke: -fx-brand;
+    -fx-stroke-width: 2px;
+}
+
+.logo-text {
+    -fx-text-fill: -fx-brand-dark;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+.state-offer {
+    -fx-background-color: -fx-warning-soft;
+    -fx-border-color: -fx-warning-border;
+    -fx-border-radius: 9px;
+    -fx-background-radius: 9px;
+    -fx-padding: 10 12 10 12;
+    -fx-text-fill: -fx-warning;
+}
