@@ -1,0 +1,110 @@
+package javafxmlapplication.views.cliente.pago;
+
+import java.io.IOException;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.VBox;
+import javafxmlapplication.shared.model.DepositPolicy;
+import javafxmlapplication.shared.service.BookingRequest;
+import javafxmlapplication.shared.service.PaymentReceipt;
+import javafxmlapplication.shared.service.PaymentService;
+import javafxmlapplication.views.cliente.ClienteSession;
+import javafxmlapplication.views.cliente.ReservaFlow;
+
+/** Pantalla «Pago de Señal»: importe, condiciones y pago simulado con Bizum o tarjeta. */
+public class PagoSenalController {
+
+    @FXML private Button backButton;
+    @FXML private Label perPersonLabel;
+    @FXML private Label partyLabel;
+    @FXML private Label totalLabel;
+    @FXML private ToggleGroup methodGroup;
+    @FXML private RadioButton bizumRadio;
+    @FXML private RadioButton cardRadio;
+    @FXML private VBox cardBox;
+    @FXML private TextField cardNumberField;
+    @FXML private TextField holderField;
+    @FXML private TextField expiryField;
+    @FXML private TextField cvvField;
+    @FXML private CheckBox acceptCheck;
+    @FXML private Label errorLabel;
+    @FXML private Button payButton;
+
+    private final PaymentService payments = new PaymentService();
+    private DepositPolicy policy;
+    private double total;
+
+    @FXML
+    private void initialize() {
+        BookingRequest req = ClienteSession.pending;
+        try {
+            policy = ClienteSession.DATA.snapshot().policy;
+        } catch (IOException e) {
+            policy = new DepositPolicy();
+        }
+        int party = req == null ? 0 : req.getPartySize();
+        total = policy.getAmountPerPerson() * party;
+        perPersonLabel.setText(ClienteSession.euros(policy.getAmountPerPerson()));
+        partyLabel.setText(String.valueOf(party));
+        totalLabel.setText(ClienteSession.euros(total));
+
+        // Los datos de la tarjeta solo se activan si se elige pagar con tarjeta.
+        cardBox.disableProperty().bind(cardRadio.selectedProperty().not());
+        // No se puede pagar sin elegir método ni aceptar las condiciones.
+        payButton.disableProperty().bind(methodGroup.selectedToggleProperty().isNull()
+                .or(acceptCheck.selectedProperty().not()));
+    }
+
+    @FXML
+    private void onCondiciones(ActionEvent event) {
+        ClienteSession.info(backButton, "Condiciones de cancelación y devolución",
+                "Para grupos de " + policy.getMinPartySize() + " personas o más se pide una señal de "
+                + ClienteSession.euros(policy.getAmountPerPerson()) + " por comensal.\n\n"
+                + "Si cancelas la reserva con al menos " + policy.getCancellationHours()
+                + " horas de antelación, se te devuelve la señal entera.\n"
+                + "Si cancelas más tarde o no te presentas, el restaurante se queda con la señal.\n\n"
+                + "Los datos de tu tarjeta no se guardan.");
+    }
+
+    @FXML
+    private void onPagar(ActionEvent event) {
+        BookingRequest req = ClienteSession.pending;
+        if (req == null) {
+            ClienteSession.show(backButton, ClienteSession.INICIO);
+            return;
+        }
+        PaymentReceipt receipt;
+        if (cardRadio.isSelected()) {
+            String error = payments.cardError(cardNumberField.getText(), holderField.getText(),
+                    expiryField.getText(), cvvField.getText(), ClienteSession.DATA.now().toLocalDate());
+            errorLabel.setText(error == null ? "" : error);
+            if (error != null) {
+                return;
+            }
+            receipt = payments.payWithCard(total, cardNumberField.getText(), holderField.getText());
+        } else {
+            errorLabel.setText("");
+            receipt = payments.payWithBizum(total);
+        }
+        if (ReservaFlow.confirmAndSave(backButton, req, receipt)) {
+            ClienteSession.show(backButton, ClienteSession.INICIO);
+        }
+    }
+
+    @FXML
+    private void onBack(ActionEvent event) {
+        // Desde una oferta de la lista de espera se vuelve a «Mis reservas»; si no, al formulario.
+        if (ClienteSession.waitlistEntryId != null) {
+            ClienteSession.clearBooking();
+            ClienteSession.show(backButton, ClienteSession.MIS_RESERVAS);
+        } else {
+            ClienteSession.show(backButton, ClienteSession.RESERVA);
+        }
+    }
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/22.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="javafxmlapplication.views.cliente.dialogos.ConfirmaReservaController"
+      stylesheets="@dialogos.css" styleClass="cliente-root, dialog" prefWidth="360">
+    <HBox styleClass="top-bar" alignment="CENTER_LEFT">
+        <Label text="Confirma tu reserva" styleClass="top-title"/>
+        <Pane HBox.hgrow="ALWAYS"/>
+        <Button fx:id="closeButton" text="✕" styleClass="close-button" onAction="#onCancelar" cancelButton="true"
+                accessibleText="Cerrar"/>
+    </HBox>
+    <VBox spacing="14" styleClass="dialog-body">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <SVGPath content="M3 5h16v14H3z M3 9h16 M7 3v4 M15 3v4" style="-fx-fill: transparent; -fx-stroke: black; -fx-stroke-width: 1.6;"/>
+            <Label fx:id="dateLabel" styleClass="summary-big"/>
+        </HBox>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <SVGPath content="M11 2a9 9 0 1 0 0.01 0z M11 6v5l3 3" style="-fx-fill: transparent; -fx-stroke: black; -fx-stroke-width: 1.6;"/>
+            <Label fx:id="timeLabel" styleClass="summary-big"/>
+        </HBox>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <SVGPath content="M7 3a3 3 0 1 0 0.01 0z M15 3a3 3 0 1 0 0.01 0z M2 19c0-5 10-5 10 0 M10 19c0-5 10-5 10 0" style="-fx-fill: transparent; -fx-stroke: black; -fx-stroke-width: 1.6;"/>
+            <Label fx:id="partyLabel" styleClass="summary-big"/>
+        </HBox>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <SVGPath content="M11 2c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z M11 6a3 3 0 1 0 0.01 0z" style="-fx-fill: transparent; -fx-stroke: black; -fx-stroke-width: 1.6;"/>
+            <Label fx:id="zoneLabel" styleClass="summary-big"/>
+        </HBox>
+        <Label fx:id="nameLabel" style="-fx-font-size: 15px;"/>
+        <Label fx:id="codeLabel" style="-fx-font-size: 15px;"/>
+        <VBox fx:id="depositBox" spacing="5" visible="false" managed="false">
+            <Label text="Señal" styleClass="section-title"/>
+            <VBox fx:id="depositLines" spacing="4">
+                <padding><Insets left="12"/></padding>
+            </VBox>
+        </VBox>
+        <HBox spacing="16" alignment="CENTER">
+            <VBox.margin><Insets top="8"/></VBox.margin>
+            <Button text="Confirmar" styleClass="primary-button" prefWidth="130" onAction="#onConfirmar" defaultButton="true"/>
+            <Button text="Cancelar" styleClass="secondary-button" prefWidth="130" onAction="#onCancelar"/>
+        </HBox>
+    </VBox>
+</VBox>

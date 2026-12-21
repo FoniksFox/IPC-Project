@@ -1,8 +1,105 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/22.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="javafxmlapplication.views.cliente.reserva.ReservaClienteController"
-            stylesheets="@reserva-cliente.css"/>
+            stylesheets="@reserva-cliente.css"
+            styleClass="cliente-root"
+            prefWidth="390" prefHeight="844">
+    <top>
+        <StackPane styleClass="top-bar">
+            <Label fx:id="titleLabel" text="Reservar" styleClass="top-title"/>
+            <Button fx:id="backButton" text="‹" styleClass="back-button" onAction="#onBack"
+                    StackPane.alignment="CENTER_LEFT" accessibleText="Volver"/>
+        </StackPane>
+    </top>
+    <center>
+        <VBox spacing="10">
+            <padding><Insets top="16" right="22" bottom="20" left="22"/></padding>
+
+            <Label text="Datos de reserva" styleClass="section-title"/>
+            <GridPane hgap="14" vgap="6">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50"/>
+                    <ColumnConstraints percentWidth="50"/>
+                </columnConstraints>
+                <Label text="Comensales" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="partyField" prefWidth="80" maxWidth="80"
+                           GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <Label text="Fecha" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <DatePicker fx:id="datePicker" promptText="dd/mm/yyyy" maxWidth="Infinity"
+                            GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <HBox spacing="10" GridPane.rowIndex="2" GridPane.columnIndex="0">
+                    <GridPane.margin><Insets top="18"/></GridPane.margin>
+                    <VBox spacing="6">
+                        <Label text="Hora" styleClass="field-label"/>
+                        <ComboBox fx:id="hourCombo" prefWidth="72"/>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label text="Minutos" styleClass="field-label"/>
+                        <ComboBox fx:id="minuteCombo" prefWidth="72"/>
+                    </VBox>
+                </HBox>
+                <VBox fx:id="zoneBox" spacing="7" styleClass="frame"
+                      GridPane.rowIndex="2" GridPane.columnIndex="1">
+                    <GridPane.margin><Insets top="18"/></GridPane.margin>
+                    <fx:define><ToggleGroup fx:id="zoneGroup"/></fx:define>
+                    <Label text="Zona" styleClass="field-label"/>
+                    <RadioButton fx:id="interiorRadio" text="Interior" toggleGroup="$zoneGroup" selected="true"/>
+                    <RadioButton fx:id="exteriorRadio" text="Exterior" toggleGroup="$zoneGroup"/>
+                    <RadioButton fx:id="anyRadio" text="Cualquiera" toggleGroup="$zoneGroup"/>
+                </VBox>
+            </GridPane>
+            <Label fx:id="hoursHint" styleClass="hint-label" wrapText="true"/>
+
+            <Label text="Datos de contacto" styleClass="section-title">
+                <VBox.margin><Insets top="14"/></VBox.margin>
+            </Label>
+            <GridPane hgap="12" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="80"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Nombre" styleClass="field-label" GridPane.rowIndex="0"/>
+                <TextField fx:id="nameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Correo" styleClass="field-label" GridPane.rowIndex="1"/>
+                <TextField fx:id="emailField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Teléfono" styleClass="field-label" GridPane.rowIndex="2"/>
+                <TextField fx:id="phoneField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Label fx:id="depositLabel" wrapText="true" visible="false" managed="false"/>
+            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>
+            <Pane VBox.vgrow="ALWAYS"/>
+
+            <HBox fx:id="createBox" alignment="CENTER">
+                <Button fx:id="createButton" text="Crear reserva" styleClass="primary-button" prefWidth="160"
+                        onAction="#onCrear" defaultButton="true"/>
+            </HBox>
+            <HBox fx:id="editBox" alignment="CENTER" spacing="16" visible="false" managed="false">
+                <Button fx:id="confirmButton" text="Confirmar" styleClass="primary-button" prefWidth="140"
+                        onAction="#onConfirmarCambios"/>
+                <Button fx:id="cancelReservationButton" text="Cancelar" styleClass="secondary-button" prefWidth="140"
+                        onAction="#onCancelarReserva"/>
+            </HBox>
+            <Pane prefHeight="40"/>
+        </VBox>
+    </center>
+</BorderPane>

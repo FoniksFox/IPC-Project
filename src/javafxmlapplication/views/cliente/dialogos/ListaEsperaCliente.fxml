@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/22.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="javafxmlapplication.views.cliente.dialogos.ListaEsperaClienteController"
+      stylesheets="@dialogos.css" styleClass="cliente-root, dialog" prefWidth="360">
+    <HBox styleClass="top-bar" alignment="CENTER_LEFT">
+        <Label text="Lista de espera" styleClass="top-title"/>
+        <Pane HBox.hgrow="ALWAYS"/>
+        <Button fx:id="closeButton" text="✕" styleClass="close-button" onAction="#onVolver" cancelButton="true"
+                accessibleText="Cerrar"/>
+    </HBox>
+    <VBox spacing="12" styleClass="dialog-body">
+        <Label fx:id="positionLabel" style="-fx-font-size: 16px;"/>
+        <Label fx:id="detailLabel" wrapText="true" maxWidth="318" styleClass="hint-label"/>
+        <HBox spacing="12" alignment="CENTER">
+            <VBox.margin><Insets top="10"/></VBox.margin>
+            <Button text="Quitarse de la lista" styleClass="secondary-button" onAction="#onQuitarse"/>
+            <Button text="Volver atrás" styleClass="primary-button" onAction="#onVolver" defaultButton="true"/>
+        </HBox>
+    </VBox>
+</VBox>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/22.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="javafxmlapplication.views.cliente.dialogos.CancelarReservaController"
+      stylesheets="@dialogos.css" styleClass="cliente-root, dialog" prefWidth="360">
+    <HBox styleClass="top-bar" alignment="CENTER_LEFT">
+        <Label text="¿Cancelar Reserva?" styleClass="top-title"/>
+        <Pane HBox.hgrow="ALWAYS"/>
+        <Button fx:id="closeButton" text="✕" styleClass="close-button" onAction="#onNo" cancelButton="true"
+                accessibleText="Cerrar"/>
+    </HBox>
+    <VBox spacing="12" styleClass="dialog-body">
+        <Label fx:id="summaryLabel" wrapText="true" maxWidth="318" style="-fx-font-size: 14px;"/>
+        <Label fx:id="depositLabel" wrapText="true" maxWidth="318"/>
+        <HBox spacing="16" alignment="CENTER">
+            <VBox.margin><Insets top="8"/></VBox.margin>
+            <Button text="Sí, cancelar" styleClass="primary-button" prefWidth="130" onAction="#onSi"/>
+            <Button text="No" styleClass="secondary-button" prefWidth="130" onAction="#onNo" defaultButton="true"/>
+        </HBox>
+    </VBox>
+</VBox>
