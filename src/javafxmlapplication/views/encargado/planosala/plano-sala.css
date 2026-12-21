@@ -72,7 +72,7 @@
     -fx-border-width: 1;
 }
 .zone-terrace {
-    -fx-border-style: dashed;
+    -fx-border-style: solid;
 }
 
 /* Mesas: el estado se distingue por letra, borde y relleno, no solo por color */

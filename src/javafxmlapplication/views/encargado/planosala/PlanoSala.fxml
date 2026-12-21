@@ -26,28 +26,28 @@
         <VBox>
             <!-- Barra secundaria: día, turno, zona y leyenda -->
             <HBox styleClass="toolbar" alignment="CENTER_LEFT" spacing="8">
-                <Label text="Día"/>
+                <Label minWidth="-Infinity" text="Día"/>
                 <DatePicker fx:id="datePicker" prefWidth="130"/>
-                <Label text="Turno">
+                <Label minWidth="-Infinity" text="Turno">
                     <HBox.margin><Insets left="10"/></HBox.margin>
                 </Label>
                 <HBox fx:id="shiftMenu" spacing="4"/>
-                <Label text="Zona">
+                <Label minWidth="-Infinity" text="Zona">
                     <HBox.margin><Insets left="10"/></HBox.margin>
                 </Label>
                 <ComboBox fx:id="zoneFilter" prefWidth="110"/>
                 <Pane HBox.hgrow="ALWAYS"/>
                 <!-- Leyenda fija: letra y forma del borde, no solo color -->
-                <Label text="L" styleClass="legend-chip, table-free"/>
-                <Label text="Libre"/>
-                <Label text="R" styleClass="legend-chip, table-reserved"/>
-                <Label text="Reservada"/>
-                <Label text="O" styleClass="legend-chip, table-occupied"/>
-                <Label text="Ocupada"/>
-                <Label text="C" styleClass="legend-chip, table-conflict"/>
-                <Label text="Conflicto"/>
-                <Label text=" " styleClass="legend-chip, legend-candidate"/>
-                <Label text="Se puede asignar"/>
+                <Label minWidth="-Infinity" text="L" styleClass="legend-chip, table-free"/>
+                <Label minWidth="-Infinity" text="Libre"/>
+                <Label minWidth="-Infinity" text="R" styleClass="legend-chip, table-reserved"/>
+                <Label minWidth="-Infinity" text="Reservada"/>
+                <Label minWidth="-Infinity" text="O" styleClass="legend-chip, table-occupied"/>
+                <Label minWidth="-Infinity" text="Ocupada"/>
+                <Label minWidth="-Infinity" text="C" styleClass="legend-chip, table-conflict"/>
+                <Label minWidth="-Infinity" text="Conflicto"/>
+                <Label minWidth="-Infinity" text=" " styleClass="legend-chip, legend-candidate"/>
+                <Label minWidth="-Infinity" text="Se puede asignar"/>
             </HBox>
         </VBox>
     </top>
