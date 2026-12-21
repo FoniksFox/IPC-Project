@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="720" prefWidth="1180" styleClass="parte3-root" stylesheets="@lista-espera.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="javafxmlapplication.views.encargado.listaespera.ListaEsperaController">
+<BorderPane prefHeight="720" prefWidth="1180" styleClass="parte3-root" stylesheets="@lista-espera.css" xmlns="http://javafx.com/javafx/22.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="javafxmlapplication.views.encargado.listaespera.ListaEsperaController">
     <top>
         <VBox>
             <HBox alignment="CENTER_LEFT" spacing="24" styleClass="header">
