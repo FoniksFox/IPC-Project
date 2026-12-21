@@ -13,72 +13,65 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/22.0.1"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="javafxmlapplication.views.encargado.listaespera.ListaEsperaController"
-            stylesheets="@lista-espera.css"
-            styleClass="parte3-root"
-            prefWidth="1180" prefHeight="720">
+<BorderPane prefHeight="720" prefWidth="1180" styleClass="parte3-root" stylesheets="@lista-espera.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="javafxmlapplication.views.encargado.listaespera.ListaEsperaController">
     <top>
         <VBox>
-            <HBox styleClass="header" alignment="CENTER_LEFT" spacing="24">
-                <Label text="Restaurante · Encargado de sala" styleClass="header-title"/>
-                <Pane HBox.hgrow="ALWAYS"/>
-                <Label text="Reservas" styleClass="header-tab" onMouseClicked="#irReservas"/>
-                <Label text="Lista de espera" styleClass="header-tab, header-tab-active"/>
+            <HBox alignment="CENTER_LEFT" spacing="24" styleClass="header">
+                <Label styleClass="header-title" text="Restaurante · Encargado de sala" />
+                <Pane HBox.hgrow="ALWAYS" />
+                <Label onMouseClicked="#irReservas" styleClass="header-tab" text="Reservas" />
+                <Label styleClass="header-tab, header-tab-active" text="Lista de espera" />
             </HBox>
-            <HBox styleClass="toolbar" alignment="CENTER_LEFT" spacing="8">
-                <Label text="Día"/>
-                <DatePicker fx:id="fecha" prefWidth="130"/>
+            <HBox alignment="CENTER_LEFT" spacing="8" styleClass="toolbar">
+                <Label text="Día" />
+                <DatePicker fx:id="fecha" prefWidth="130" />
                 <Label text="Turno">
-                    <HBox.margin><Insets left="10"/></HBox.margin>
+                    <HBox.margin><Insets left="10" /></HBox.margin>
                 </Label>
+                <ToggleButton fx:id="comida" styleClass="shift-toggle" text="Comida">
+               <toggleGroup>
+                  <ToggleGroup fx:id="turno" />
+               </toggleGroup></ToggleButton>
+                <ToggleButton fx:id="cena" styleClass="shift-toggle" text="Cena" toggleGroup="$turno" />
+                <Pane HBox.hgrow="ALWAYS" />
+                <Label fx:id="resumen" styleClass="summary" />
                 <fx:define>
-                    <ToggleGroup fx:id="turno"/>
+                    <ToggleGroup fx:id="turno" />
                 </fx:define>
-                <ToggleButton fx:id="comida" text="Comida" toggleGroup="$turno" styleClass="shift-toggle"/>
-                <ToggleButton fx:id="cena" text="Cena" toggleGroup="$turno" styleClass="shift-toggle"/>
-                <Pane HBox.hgrow="ALWAYS"/>
-                <Label fx:id="resumen" styleClass="summary"/>
             </HBox>
         </VBox>
     </top>
     <center>
         <VBox spacing="12" styleClass="content">
             <VBox fx:id="aviso" spacing="2">
-                <Label fx:id="avisoTitulo" styleClass="banner-title" wrapText="true"/>
-                <Label fx:id="avisoTexto" wrapText="true"/>
+                <Label fx:id="avisoTitulo" styleClass="banner-title" wrapText="true" />
             </VBox>
             <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-                <placeholder><Label text="No hay nadie en la lista de espera para este día y turno."/></placeholder>
+                <placeholder><Label text="No hay nadie en la lista de espera para este día y turno." /></placeholder>
                 <columns>
-                    <TableColumn fx:id="colNumero" text="N.º" prefWidth="40"/>
-                    <TableColumn fx:id="colCabe" text="Cabe" prefWidth="50"/>
-                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="150"/>
-                    <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="100"/>
-                    <TableColumn fx:id="colPersonas" text="Pers." prefWidth="50"/>
-                    <TableColumn fx:id="colHora" text="Hora deseada" prefWidth="95"/>
-                    <TableColumn fx:id="colZona" text="Zona" prefWidth="90"/>
-                    <TableColumn fx:id="colApuntado" text="Se apuntó" prefWidth="85"/>
-                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="170"/>
+                    <TableColumn fx:id="colNumero" prefWidth="40" text="N.º" />
+                    <TableColumn fx:id="colCabe" prefWidth="50" text="Cabe" />
+                    <TableColumn fx:id="colNombre" prefWidth="150" text="Nombre" />
+                    <TableColumn fx:id="colTelefono" prefWidth="100" text="Teléfono" />
+                    <TableColumn fx:id="colPersonas" prefWidth="50" text="Pers." />
+                    <TableColumn fx:id="colHora" prefWidth="95" text="Hora deseada" />
+                    <TableColumn fx:id="colZona" prefWidth="90" text="Zona" />
+                    <TableColumn fx:id="colApuntado" prefWidth="85" text="Se apuntó" />
+                    <TableColumn fx:id="colEstado" prefWidth="170" text="Estado" />
                 </columns>
             </TableView>
-            <Label styleClass="hint" text="Orden: por hora en que se apuntaron. ★ = cabe en alguna mesa libre del turno."/>
         </VBox>
     </center>
     <right>
-        <VBox styleClass="side-panel" prefWidth="250" spacing="8">
-            <Button text="+ Añadir a la lista" maxWidth="Infinity" styleClass="secondary-button" onAction="#anadir"/>
-            <Button fx:id="btnQuitar" text="Quitar de la lista" maxWidth="Infinity" styleClass="secondary-button" onAction="#quitar"/>
-            <Button fx:id="btnDarMesa" text="Dar mesa" maxWidth="Infinity" styleClass="primary-button" onAction="#darMesa"/>
-            <Label fx:id="ayudaSeleccion" text="Selecciona una solicitud de la lista." wrapText="true" styleClass="hint"/>
-            <Label styleClass="hint" wrapText="true"
-                   text="«Dar mesa» pide confirmación, crea una reserva confirmada con una mesa libre, quita la solicitud de la lista y abre la reserva."/>
+        <VBox prefWidth="250" spacing="8" styleClass="side-panel">
+            <Button maxWidth="Infinity" onAction="#anadir" styleClass="secondary-button" text="+ Añadir a la lista" />
+            <Button fx:id="btnQuitar" maxWidth="Infinity" onAction="#quitar" styleClass="secondary-button" text="Quitar de la lista" />
+            <Button fx:id="btnDarMesa" maxWidth="Infinity" onAction="#darMesa" styleClass="primary-button" text="Dar mesa" />
+            <Label fx:id="ayudaSeleccion" styleClass="hint" text="Selecciona una solicitud de la lista." wrapText="true" />
+            <Label styleClass="hint" text="«Dar mesa» pide confirmación, crea una reserva confirmada con una mesa libre, quita la solicitud de la lista y abre la reserva." wrapText="true" />
         </VBox>
     </right>
     <bottom>
-        <HBox styleClass="status-bar">
-            <Label fx:id="estadoBarra"/>
-        </HBox>
+        <HBox styleClass="status-bar" />
     </bottom>
 </BorderPane>
