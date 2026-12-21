@@ -1,8 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/22.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="javafxmlapplication.views.encargado.inicio.InicioEncargadoController"
-            stylesheets="@inicio-encargado.css"/>
+            prefWidth="1366.0" prefHeight="768.0"
+            styleClass="staff-layout"
+            stylesheets="@inicio-encargado.css">
+    <fx:define>
+        <ToggleGroup fx:id="navigationTabs"/>
+    </fx:define>
+    <top>
+        <VBox>
+            <children>
+                <HBox alignment="CENTER_LEFT" minHeight="48.0" spacing="16.0"
+                      styleClass="top-bar">
+                    <padding>
+                        <Insets top="12.0" right="24.0" bottom="12.0" left="24.0"/>
+                    </padding>
+                    <children>
+                        <Label text="Reservas - Encargado" styleClass="brand-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="navigation-bar">
+                    <padding>
+                        <Insets top="8.0" right="24.0" bottom="8.0" left="24.0"/>
+                    </padding>
+                    <children>
+                        <ToggleButton fx:id="floorPlanTab" text="Plano de sala"
+                                      minWidth="130.0" prefHeight="38.0"
+                                      toggleGroup="$navigationTabs"
+                                      onAction="#showFloorPlan"/>
+                        <ToggleButton text="Reservas"
+                                      minWidth="130.0" prefHeight="38.0"
+                                      toggleGroup="$navigationTabs"
+                                      onAction="#showReservations"/>
+                        <ToggleButton text="Lista de espera"
+                                      minWidth="130.0" prefHeight="38.0"
+                                      toggleGroup="$navigationTabs"
+                                      onAction="#showWaitlist"/>
+                        <ToggleButton text="Configuración"
+                                      minWidth="130.0" prefHeight="38.0"
+                                      toggleGroup="$navigationTabs"
+                                      onAction="#showSettings"/>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <StackPane fx:id="contentHost" alignment="TOP_LEFT"/>
+    </center>
+</BorderPane>

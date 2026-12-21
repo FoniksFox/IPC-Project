@@ -26,13 +26,6 @@
 
     <top>
         <VBox>
-            <!-- Cabecera -->
-            <HBox styleClass="header" alignment="CENTER_LEFT" spacing="24">
-                <Label text="Restaurante · Encargado de sala" styleClass="header-title"/>
-                <Pane HBox.hgrow="ALWAYS"/>
-                <Label text="Plano de sala" styleClass="header-tab, header-tab-active"/>
-            </HBox>
-
             <!-- Barra secundaria: día, turno, zona y leyenda -->
             <HBox styleClass="toolbar" alignment="CENTER_LEFT" spacing="8">
                 <Label text="Día"/>
