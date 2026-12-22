@@ -1,6 +1,9 @@
 @import url("../reservas/reservas.css");
 
-.table-row-cell.row-fits .text {
-    -fx-font-weight: bold;
-    -fx-fill: -fx-success;
+.table-row-cell.row-fits{
+    -fx-background-color: -fx-success-soft;
+}
+
+.table-row-cell.row-fits:selected {
+    -fx-background-color: -fx-brand-soft;
 }
