@@ -79,11 +79,11 @@
                 <Label text="Correo" styleClass="field-label">
                     <VBox.margin><Insets top="6"/></VBox.margin>
                 </Label>
-                <TextField fx:id="emailField" promptText="Por ejemplo, nombre@correo.es"/>
+                <TextField fx:id="emailField" promptText="ejemplo@correo.es"/>
                 <Label text="Teléfono" styleClass="field-label">
                     <VBox.margin><Insets top="6"/></VBox.margin>
                 </Label>
-                <TextField fx:id="phoneField" promptText="9 cifras, por ejemplo 612345678"/>
+                <TextField fx:id="phoneField" promptText="9 cifras. Ejemplo: 612345678"/>
             </VBox>
 
             <Label fx:id="depositLabel" wrapText="true" visible="false" managed="false"/>
