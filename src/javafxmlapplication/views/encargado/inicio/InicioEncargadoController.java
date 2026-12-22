@@ -1,11 +1,13 @@
 package javafxmlapplication.views.encargado.inicio;
 
 import java.io.IOException;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.StackPane;
+import javafxmlapplication.app.AppNavigation;
 
 public class InicioEncargadoController {
 
@@ -39,6 +41,13 @@ public class InicioEncargadoController {
     @FXML
     private void showSettings() throws IOException {
         showContent("/javafxmlapplication/views/encargado/configuracion/Configuracion.fxml");
+    }
+
+    @FXML
+    private void returnToSelector(ActionEvent event) throws IOException {
+        AppNavigation.show(event,
+                "/javafxmlapplication/views/inicio/Inicio.fxml",
+                "Reservas del restaurante", 1100.0, 720.0);
     }
 
     private void showContent(String resource) throws IOException {

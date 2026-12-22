@@ -15,6 +15,17 @@
     -fx-font-weight: bold;
 }
 
+.staff-exit-button {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(255,255,255,0.55);
+    -fx-text-fill: white;
+    -fx-padding: 7 12 7 12;
+}
+
+.staff-exit-button:hover {
+    -fx-background-color: rgba(255,255,255,0.12);
+}
+
 .navigation-bar {
     -fx-background-color: -fx-surface;
     -fx-border-color: transparent transparent -fx-border transparent;

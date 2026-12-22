@@ -15,12 +15,6 @@
 <BorderPane prefHeight="720" prefWidth="1180" styleClass="parte3-root" stylesheets="@historial.css" xmlns="http://javafx.com/javafx/22.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="javafxmlapplication.views.encargado.historial.HistorialController">
     <top>
         <VBox>
-            <HBox alignment="CENTER_LEFT" spacing="24" styleClass="header">
-                <Label styleClass="header-title" text="Restaurante · Encargado de sala" />
-                <Pane HBox.hgrow="ALWAYS" />
-                <Label onMouseClicked="#volver" styleClass="header-tab, header-tab-active" text="Reservas" />
-                <Label onMouseClicked="#irListaEspera" styleClass="header-tab" text="Lista de espera" />
-            </HBox>
             <HBox alignment="CENTER_LEFT" spacing="8" styleClass="toolbar">
                 <Button onAction="#volver" styleClass="secondary-button" text="‹ Volver a la lista" />
                 <Label styleClass="panel-title" text="Historial de cliente">
