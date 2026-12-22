@@ -74,7 +74,8 @@
     </center>
 
     <right>
-        <VBox styleClass="side-panel" prefWidth="340" spacing="8">
+        <!-- Panel fijo: mismo ancho y mismo alto del detalle con cualquier mesa y tamaño de ventana -->
+        <VBox styleClass="side-panel" minWidth="360" prefWidth="360" maxWidth="360" spacing="8">
             <!-- Reservas del turno -->
             <Label text="Reservas del turno" styleClass="panel-title"/>
             <TextField fx:id="searchField" promptText="Buscar por nombre, teléfono o código"/>
@@ -88,16 +89,23 @@
 
             <!-- Detalle de mesa -->
             <Label text="Detalle de mesa" styleClass="panel-title"/>
-            <Label fx:id="sideHint" text="Selecciona una mesa del plano para ver su detalle." wrapText="true" styleClass="hint"/>
-            <VBox fx:id="detailBox" spacing="4" visible="false" managed="false">
-                <Label fx:id="detailTitle" styleClass="detail-title"/>
-                <Label fx:id="detailInfo" wrapText="true" minHeight="-Infinity"/>
-                <Label fx:id="detailReservation" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="detail-reservation"/>
-                <HBox spacing="6">
-                    <VBox.margin><Insets top="6"/></VBox.margin>
-                    <Button fx:id="tableActionButton" onAction="#onTableAction" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                    <Button fx:id="releaseButton" text="Liberar mesa" onAction="#onRelease" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                </HBox>
+            <VBox fx:id="detailArea" minHeight="300" prefHeight="300" maxHeight="300">
+                <Label fx:id="sideHint" text="Selecciona una mesa del plano para ver su detalle." wrapText="true" styleClass="hint"/>
+                <VBox fx:id="detailBox" spacing="4" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                    <Label fx:id="detailTitle" styleClass="detail-title"/>
+                    <Label fx:id="detailInfo" wrapText="true" minHeight="72" prefHeight="72" maxHeight="72" alignment="TOP_LEFT"/>
+                    <!-- Recuadro de la reserva con alto fijo: si el texto es largo, se desplaza dentro -->
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="130" prefHeight="130" maxHeight="130"
+                                styleClass="detail-scroll">
+                        <Label fx:id="detailReservation" wrapText="true" minHeight="-Infinity" maxWidth="Infinity"
+                               styleClass="detail-reservation"/>
+                    </ScrollPane>
+                    <HBox spacing="6">
+                        <VBox.margin><Insets top="6"/></VBox.margin>
+                        <Button fx:id="tableActionButton" onAction="#onTableAction" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="releaseButton" text="Liberar mesa" onAction="#onRelease" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    </HBox>
+                </VBox>
             </VBox>
         </VBox>
     </right>

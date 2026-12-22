@@ -161,7 +161,14 @@
     -fx-font-weight: bold;
     -fx-text-fill: -fx-brand-dark;
 }
+.detail-scroll, .detail-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
 .detail-reservation {
+    -fx-min-height: 128px;
+    -fx-alignment: top-left;
     -fx-padding: 11;
     -fx-background-color: -fx-surface-soft;
     -fx-background-radius: 8px;
