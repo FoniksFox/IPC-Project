@@ -4,7 +4,6 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
@@ -25,11 +24,6 @@
     </top>
     <center>
         <VBox alignment="TOP_CENTER">
-            <HBox alignment="CENTER_RIGHT">
-                <padding><Insets top="12" right="14"/></padding>
-                <Button fx:id="misReservasButton" text="Mis reservas" styleClass="secondary-button, btn-small"
-                        onAction="#onMisReservas"/>
-            </HBox>
             <Pane VBox.vgrow="ALWAYS"/>
             <StackPane>
                 <Circle radius="78" fill="WHITE" stroke="BLACK" styleClass="logo"/>
@@ -39,10 +33,14 @@
             <Label fx:id="offerLabel" styleClass="state-offer" visible="false" managed="false"
                    wrapText="true" maxWidth="320"/>
             <Pane VBox.vgrow="ALWAYS"/>
-            <Button text="Reservar" styleClass="primary-button" prefWidth="170" prefHeight="44"
-                    onAction="#onReservar" defaultButton="true">
+            <!-- Las dos acciones juntas: «Reservar» destacada arriba y «Mis reservas» debajo, menos destacada. -->
+            <VBox spacing="12" alignment="CENTER">
                 <VBox.margin><Insets bottom="90"/></VBox.margin>
-            </Button>
+                <Button text="Reservar" styleClass="primary-button, main-action" prefWidth="220" prefHeight="46"
+                        onAction="#onReservar" defaultButton="true"/>
+                <Button fx:id="misReservasButton" text="Mis reservas" styleClass="secondary-button"
+                        prefWidth="220" prefHeight="40" onAction="#onMisReservas"/>
+            </VBox>
         </VBox>
     </center>
 </BorderPane>

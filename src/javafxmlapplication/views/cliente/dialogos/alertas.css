@@ -1,0 +1,40 @@
+@import url("../../../shared/ui/styles/common.css");
+
+/* Avisos y confirmaciones (Alert) de la parte del cliente, con el estilo común de la aplicación. */
+.dialog-pane.app-alert {
+    -fx-background-color: -fx-surface;
+    -fx-padding: 0;
+}
+
+.dialog-pane.app-alert > .header-panel {
+    -fx-background-color: -fx-brand-dark;
+    -fx-padding: 12 16 12 16;
+}
+
+.dialog-pane.app-alert > .header-panel .label {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane.app-alert > .content.label {
+    -fx-padding: 16 16 8 16;
+    -fx-text-fill: -fx-ink;
+    -fx-font-size: 13px;
+    -fx-wrap-text: true;
+}
+
+.dialog-pane.app-alert > .button-bar > .container {
+    -fx-padding: 8 16 14 16;
+}
+
+.dialog-pane.app-alert .button:default {
+    -fx-background-color: -fx-brand;
+    -fx-border-color: -fx-brand;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane.app-alert .button:default:hover {
+    -fx-background-color: -fx-brand-pressed;
+}

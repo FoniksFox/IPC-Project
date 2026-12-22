@@ -70,6 +70,9 @@ public class ReservaClienteController {
 
     @FXML
     private void initialize() {
+        // El recuadro de error solo ocupa sitio cuando hay un mensaje.
+        errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
+        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
         hourCombo.setButtonCell(comboCell(h -> String.format("%02d", h)));
         hourCombo.setCellFactory(list -> comboCell(h -> String.format("%02d", h)));
         minuteCombo.setButtonCell(comboCell(m -> m));
@@ -280,7 +283,15 @@ public class ReservaClienteController {
             }
             DepositService deposits = new DepositService(ClienteSession.DATA);
             if (deposits.requiresDeposit(req.getPartySize())) {
-                ClienteSession.show(titleLabel, ClienteSession.PAGO);
+                // Avisa antes de cambiar de pantalla: para este grupo hay que pagar una señal.
+                boolean irAlPago = ClienteSession.confirm(titleLabel, "Hace falta pagar una señal",
+                        "Para " + req.getPartySize() + " comensales el restaurante pide una señal de "
+                        + ClienteSession.euros(deposits.amountFor(req.getPartySize())) + ".\n\n"
+                        + "Al continuar pasarás a la pantalla «Pago de Señal» para terminar la reserva.",
+                        "Ir al pago", "Volver");
+                if (irAlPago) {
+                    ClienteSession.show(titleLabel, ClienteSession.PAGO);
+                }
             } else if (ReservaFlow.confirmAndSave(titleLabel, req, null)) {
                 ClienteSession.show(titleLabel, ClienteSession.INICIO);
             }
@@ -389,7 +400,7 @@ public class ReservaClienteController {
         }
         int party = ClientValidation.parseParty(partyField.getText());
         if (date.equals(editing.getDate()) && time.equals(editing.getTime()) && party == editing.getPartySize()) {
-            errorLabel.setText("No has cambiado ningún dato. Cambia la fecha, la hora o las personas y pulsa «Confirmar».");
+            errorLabel.setText("No has cambiado ningún dato. Cambia la fecha, la hora o las personas y pulsa «Guardar cambios».");
             return;
         }
         String summary = "Reserva " + editing.getCode() + "\n\n"

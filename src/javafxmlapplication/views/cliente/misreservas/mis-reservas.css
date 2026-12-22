@@ -42,3 +42,24 @@
 .primary-button {
     -fx-padding: 9 14 9 14;
 }
+
+/* Estados de la tabla: enlaces azules y subrayados. */
+.hyperlink.state-link,
+.hyperlink.state-link:visited,
+.hyperlink.state-offer,
+.hyperlink.state-offer:visited {
+    -fx-text-fill: #1a5fb4;
+    -fx-underline: true;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.hyperlink.state-link:hover,
+.hyperlink.state-offer:hover {
+    -fx-text-fill: #0d3f7a;
+}
+
+/* Si hay hueco libre para una solicitud, el enlace además va en negrita. */
+.hyperlink.state-offer {
+    -fx-font-weight: bold;
+}

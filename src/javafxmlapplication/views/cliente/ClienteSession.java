@@ -18,6 +18,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.DialogPane;
 import javafxmlapplication.shared.model.DiningZone;
 import javafxmlapplication.shared.service.BookingRequest;
 import javafxmlapplication.shared.service.PaymentReceipt;
@@ -137,6 +138,13 @@ public final class ClienteSession {
         a.setTitle(title);
         a.setHeaderText(title);
         a.setContentText(text);
+        // Mismo aspecto que el resto de la aplicación (colores, letra y botones del estilo común).
+        a.setGraphic(null);
+        DialogPane pane = a.getDialogPane();
+        pane.getStylesheets().add(ClienteSession.class.getResource(DIALOGOS + "alertas.css").toExternalForm());
+        pane.getStyleClass().add("app-alert");
+        pane.setMinWidth(340);
+        pane.setPrefWidth(360);
         return a;
     }
 

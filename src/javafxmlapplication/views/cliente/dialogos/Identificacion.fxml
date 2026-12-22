@@ -22,11 +22,11 @@
     <VBox spacing="12" styleClass="dialog-body">
         <GridPane hgap="12" vgap="12">
             <Label text="Teléfono" style="-fx-font-size: 15px;" GridPane.rowIndex="0"/>
-            <TextField fx:id="phoneField" prefWidth="170" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <TextField fx:id="phoneField" promptText="9 cifras" prefWidth="170" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
             <Button fx:id="sendButton" text="Enviar código por SMS" styleClass="secondary-button, btn-small"
                     onAction="#onEnviar" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
             <Label text="Código recibido" style="-fx-font-size: 15px;" GridPane.rowIndex="2"/>
-            <TextField fx:id="codeField" prefWidth="170" disable="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <TextField fx:id="codeField" promptText="6 cifras" prefWidth="170" disable="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         </GridPane>
         <Label fx:id="hintLabel" styleClass="hint-label" wrapText="true" maxWidth="318"
                text="Te enviaremos un código temporal de 6 cifras al teléfono con el que hiciste la reserva."/>

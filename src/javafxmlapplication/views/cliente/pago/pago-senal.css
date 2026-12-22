@@ -58,3 +58,32 @@
     -fx-padding: 8 10 8 10;
     -fx-font-size: 12px;
 }
+
+/* Los botones de opción son redondos (el estilo común los dejaba cuadrados). */
+.radio-button .radio {
+    -fx-background-radius: 1em;
+    -fx-border-radius: 1em;
+    -fx-padding: 4px;
+}
+
+.radio-button .dot {
+    -fx-background-radius: 1em;
+    -fx-padding: 3px;
+}
+
+.flow-text {
+    -fx-fill: -fx-ink;
+    -fx-font-size: 13px;
+}
+
+/* Enlace: azul y subrayado. */
+.link-text {
+    -fx-fill: #1a5fb4;
+    -fx-underline: true;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.link-text:hover {
+    -fx-fill: #0d3f7a;
+}

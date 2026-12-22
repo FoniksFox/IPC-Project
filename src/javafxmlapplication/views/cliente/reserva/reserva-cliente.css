@@ -64,3 +64,15 @@
     -fx-padding: 8 10 8 10;
     -fx-font-size: 12px;
 }
+
+/* Los botones de opción son redondos (el estilo común los dejaba cuadrados). */
+.radio-button .radio {
+    -fx-background-radius: 1em;
+    -fx-border-radius: 1em;
+    -fx-padding: 4px;
+}
+
+.radio-button .dot {
+    -fx-background-radius: 1em;
+    -fx-padding: 3px;
+}

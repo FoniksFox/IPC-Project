@@ -3,7 +3,6 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.TextField?>
@@ -15,6 +14,7 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
 <BorderPane xmlns="http://javafx.com/javafx/22.0.1"
@@ -64,11 +64,11 @@
             </VBox>
             <VBox fx:id="cardBox" spacing="6" styleClass="frame" disable="true">
                 <Label text="Número de Tarjeta"/>
-                <TextField fx:id="cardNumberField"/>
+                <TextField fx:id="cardNumberField" promptText="De 13 a 19 cifras"/>
                 <Label text="Titular">
                     <VBox.margin><Insets top="4"/></VBox.margin>
                 </Label>
-                <TextField fx:id="holderField"/>
+                <TextField fx:id="holderField" promptText="Como aparece en la tarjeta"/>
                 <HBox spacing="20">
                     <VBox.margin><Insets top="4"/></VBox.margin>
                     <VBox spacing="6">
@@ -77,7 +77,7 @@
                     </VBox>
                     <VBox spacing="6">
                         <Label text="CVV"/>
-                        <TextField fx:id="cvvField" prefWidth="80"/>
+                        <TextField fx:id="cvvField" promptText="3 o 4 cifras" prefWidth="110"/>
                     </VBox>
                 </HBox>
             </VBox>
@@ -85,9 +85,11 @@
             <HBox spacing="6" alignment="TOP_LEFT">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <CheckBox fx:id="acceptCheck"/>
-                <TextFlow prefWidth="280">
-                    <Label text="Acepto las "/>
-                    <Hyperlink text="condiciones de cancelación y devolución" onAction="#onCondiciones"/>
+                <!-- Con Text el enlace se parte por palabras y ocupa dos líneas bien repartidas. -->
+                <TextFlow prefWidth="250" maxWidth="250" lineSpacing="2">
+                    <Text text="Acepto las " styleClass="flow-text"/>
+                    <Text fx:id="conditionsLink" text="condiciones de cancelación y devolución"
+                          styleClass="link-text" onMouseClicked="#onCondicionesClick"/>
                 </TextFlow>
             </HBox>
             <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>

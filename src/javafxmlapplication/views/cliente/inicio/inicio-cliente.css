@@ -56,3 +56,7 @@
     -fx-padding: 10 12 10 12;
     -fx-text-fill: -fx-warning;
 }
+
+.main-action {
+    -fx-font-size: 15px;
+}

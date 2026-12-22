@@ -3,6 +3,7 @@ package javafxmlapplication.views.cliente.pago;
 import java.io.IOException;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -42,6 +43,9 @@ public class PagoSenalController {
 
     @FXML
     private void initialize() {
+        // El recuadro de error solo ocupa sitio cuando hay un mensaje.
+        errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
+        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
         BookingRequest req = ClienteSession.pending;
         try {
             policy = ClienteSession.DATA.snapshot().policy;
@@ -59,6 +63,11 @@ public class PagoSenalController {
         // No se puede pagar sin elegir método ni aceptar las condiciones.
         payButton.disableProperty().bind(methodGroup.selectedToggleProperty().isNull()
                 .or(acceptCheck.selectedProperty().not()));
+    }
+
+    @FXML
+    private void onCondicionesClick(MouseEvent event) {
+        onCondiciones(null);
     }
 
     @FXML
