@@ -312,7 +312,7 @@ public class ReservasController {
             vacio.getStyleClass().add("hint");
             porHora.getChildren().add(vacio);
         }
-        estadoBarra.setText("Hora actual: " + foto.now.toLocalDate().format(Pantallas.FECHA) + " " + foto.now.toLocalTime());
+        estadoBarra.setText("Hora: " + foto.now.toLocalDate().format(Pantallas.FECHA) + " " + foto.now.toLocalTime());
     }
 
     private String textoSenal(Reservation r) {
