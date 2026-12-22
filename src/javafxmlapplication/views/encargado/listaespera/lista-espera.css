@@ -1,9 +1,14 @@
 @import url("../reservas/reservas.css");
 
-.table-row-cell.row-fits{
-    -fx-background-color: -fx-success-soft;
+.table-row-cell.row-fits {
+    -fx-background-color: #e7f3eb;
 }
-
+.table-row-cell.row-fits .text {
+    -fx-fill: #1f1f1f;
+}
 .table-row-cell.row-fits:selected {
-    -fx-background-color: -fx-brand-soft;
+    -fx-background-color: #c6e3d1;
+}
+.table-row-cell.row-fits:selected .text {
+    -fx-fill: #1f5a3d;
 }

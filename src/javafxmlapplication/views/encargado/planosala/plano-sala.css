@@ -94,9 +94,9 @@
     -fx-text-fill: -fx-reserved-ink;
 }
 .table-occupied {
-    -fx-background-color: -fx-occupied-bg;
-    -fx-border-color: -fx-occupied-border;
-    -fx-text-fill: -fx-occupied-ink;
+    -fx-background-color: #fbe3cf;
+    -fx-border-color: #d9822b;
+    -fx-text-fill: #8a4a12;
 }
 .table-conflict {
     -fx-background-color: -fx-danger-soft;
@@ -108,8 +108,10 @@
     -fx-opacity: 0.48;
 }
 .table-tile.table-selected {
-    -fx-border-color: -fx-brand-dark;
+    -fx-background-color: -fx-brand-soft;
+    -fx-border-color: -fx-success;
     -fx-border-width: 3px;
+    -fx-effect: dropshadow(gaussian, rgba(47, 118, 84, 0.45), 12, 0.3, 0, 0);
 }
 
 /* Panel derecho */
