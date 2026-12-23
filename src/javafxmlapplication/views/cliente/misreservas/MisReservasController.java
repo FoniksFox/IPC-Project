@@ -10,7 +10,6 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -110,6 +109,7 @@ public class MisReservasController {
     @FXML private TableColumn<Fila, String> hFecha, hHora, hNombre, hPers, hZona, hMesa, hEstado;
     @FXML private Label whoLabel;
     @FXML private Button identifyButton;
+    @FXML private Button selectedActionButton;
 
     private final ReservationService reservations = new ReservationService(ClienteSession.DATA);
     private final WaitlistService waitlist = new WaitlistService(ClienteSession.DATA);
@@ -118,10 +118,20 @@ public class MisReservasController {
 
     @FXML
     private void initialize() {
-        setUp(cFecha, cHora, cNombre, cPers, cZona, cMesa, cEstado, true);
-        setUp(hFecha, hHora, hNombre, hPers, hZona, hMesa, hEstado, false);
+        setUp(cFecha, cHora, cNombre, cPers, cZona, cMesa, cEstado);
+        setUp(hFecha, hHora, hNombre, hPers, hZona, hMesa, hEstado);
         currentTable.setPlaceholder(new Label("Identifícate para ver tus reservas"));
         historyTable.setPlaceholder(new Label(""));
+        currentTable.getSelectionModel().selectedItemProperty().addListener((o, anterior, seleccionada) -> {
+            selectedActionButton.setDisable(seleccionada == null || !seleccionada.clickable());
+            if (seleccionada == null) {
+                selectedActionButton.setText("Modificar reserva");
+            } else if (seleccionada.reservation != null) {
+                selectedActionButton.setText("Modificar reserva");
+            } else {
+                selectedActionButton.setText(seleccionada.offered ? "Ver oferta" : "Ver lista de espera");
+            }
+        });
         reload();
         // Simula que el sistema avisa solo cuando se libera una mesa para la lista de espera.
         poll = new Timeline(new KeyFrame(Duration.seconds(5), e -> checkOffers()));
@@ -133,7 +143,7 @@ public class MisReservasController {
     private void setUp(TableColumn<Fila, String> fecha, TableColumn<Fila, String> hora,
                        TableColumn<Fila, String> nombre, TableColumn<Fila, String> pers,
                        TableColumn<Fila, String> zona, TableColumn<Fila, String> mesa,
-                       TableColumn<Fila, String> estado, boolean links) {
+                       TableColumn<Fila, String> estado) {
         bind(fecha, Fila::fecha);
         bind(hora, Fila::hora);
         bind(nombre, Fila::nombre);
@@ -141,27 +151,14 @@ public class MisReservasController {
         bind(zona, Fila::zona);
         bind(mesa, Fila::mesa);
         bind(estado, Fila::estado);
-        // El estado es un enlace azul (amarillo si hay espacio libre) que abre la reserva o la solicitud.
-        estado.setCellFactory(col -> new TableCell<Fila, String>() {
-            @Override
-            protected void updateItem(String text, boolean empty) {
-                super.updateItem(text, empty);
-                setText(null);
-                setGraphic(null);
-                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
-                    return;
-                }
-                Fila fila = getTableRow().getItem();
-                if (links && fila.clickable()) {
-                    Hyperlink link = new Hyperlink(text);
-                    link.getStyleClass().add(fila.offered ? "state-offer" : "state-link");
-                    link.setOnAction(e -> open(fila));
-                    setGraphic(link);
-                } else {
-                    setText(text);
-                }
-            }
-        });
+    }
+
+    @FXML
+    private void onAbrirSeleccionada(ActionEvent event) {
+        Fila fila = currentTable.getSelectionModel().getSelectedItem();
+        if (fila != null && fila.clickable()) {
+            open(fila);
+        }
     }
 
     private static void bind(TableColumn<Fila, String> col, Function<Fila, String> value) {
@@ -206,7 +203,8 @@ public class MisReservasController {
             historyTable.getItems().setAll(history);
             currentTable.setPlaceholder(new Label("No tienes reservas actuales"));
             historyTable.setPlaceholder(new Label("Sin reservas anteriores"));
-            whoLabel.setText("Reservas del teléfono " + phone + ". Pulsa el estado para ver una reserva.");
+            whoLabel.setText("Reservas del teléfono " + phone
+                    + ". Selecciona una reserva confirmada y pulsa «Modificar reserva».");
             identifyButton.setText("Cambiar de teléfono");
         } catch (IOException e) {
             whoLabel.setText("No se han podido leer las reservas: " + e.getMessage());

@@ -74,7 +74,9 @@
     </center>
 
     <right>
-        <!-- Panel fijo: mismo ancho y mismo alto del detalle con cualquier mesa y tamaño de ventana -->
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    minWidth="378" prefWidth="378" maxWidth="378" styleClass="side-panel-scroll">
+        <content>
         <VBox styleClass="side-panel" minWidth="360" prefWidth="360" maxWidth="360" spacing="8">
             <!-- Reservas del turno -->
             <Label text="Reservas del turno" styleClass="panel-title"/>
@@ -108,6 +110,8 @@
                 </VBox>
             </VBox>
         </VBox>
+        </content>
+        </ScrollPane>
     </right>
 
     <bottom>

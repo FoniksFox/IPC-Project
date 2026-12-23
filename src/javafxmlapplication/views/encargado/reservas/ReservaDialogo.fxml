@@ -7,6 +7,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleGroup?>
@@ -14,11 +15,14 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/22.0.1"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="javafxmlapplication.views.encargado.reservas.ReservaDialogoController"
-      stylesheets="@reserva-dialogo.css"
-      styleClass="dialog-root" spacing="10" prefWidth="640">
+<ScrollPane xmlns="http://javafx.com/javafx/22.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafxmlapplication.views.encargado.reservas.ReservaDialogoController"
+            stylesheets="@reserva-dialogo.css" styleClass="dialog-scroll"
+            fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+            prefWidth="680" prefHeight="620">
+    <content>
+    <VBox styleClass="dialog-root" spacing="10" prefWidth="640">
 
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label fx:id="titulo" text="Añadir reserva" styleClass="dialog-title"/>
@@ -50,9 +54,13 @@
             <Label text="Fecha *" styleClass="field-label"/>
             <DatePicker fx:id="fecha" maxWidth="Infinity"/>
         </VBox>
-        <VBox spacing="4" HBox.hgrow="ALWAYS">
-            <Label text="Hora * (24 h)" styleClass="field-label"/>
-            <TextField fx:id="hora" maxWidth="Infinity" promptText="HH:mm"/>
+        <VBox spacing="4">
+            <Label text="Hora *" styleClass="field-label"/>
+            <ComboBox fx:id="hora" prefWidth="90" maxWidth="100" promptText="hh"/>
+        </VBox>
+        <VBox spacing="4">
+            <Label text="Minutos *" styleClass="field-label"/>
+            <ComboBox fx:id="minuto" prefWidth="90" maxWidth="100" promptText="mm"/>
         </VBox>
         <VBox spacing="4" HBox.hgrow="ALWAYS">
             <Label text="N.º personas *" styleClass="field-label"/>
@@ -91,6 +99,7 @@
 
     <Label fx:id="errores" styleClass="error-text" wrapText="true" managed="false" visible="false"/>
 
+    <Label fx:id="ayudaPie" styleClass="hint" wrapText="true"/>
     <HBox spacing="8" alignment="CENTER_LEFT">
         <Button fx:id="btnLlegada" text="Marcar llegada" styleClass="secondary-button" onAction="#marcarLlegada"/>
         <Button fx:id="btnNoPresentado" text="Marcar no presentado" styleClass="secondary-button" onAction="#marcarNoPresentado"/>
@@ -98,5 +107,6 @@
         <Button fx:id="btnCerrar" text="Cancelar" styleClass="secondary-button" cancelButton="true" onAction="#cerrar"/>
         <Button fx:id="btnGuardar" text="Guardar reserva" styleClass="primary-button" defaultButton="true" onAction="#guardar"/>
     </HBox>
-    <Label fx:id="ayudaPie" styleClass="hint" wrapText="true"/>
-</VBox>
+    </VBox>
+    </content>
+</ScrollPane>

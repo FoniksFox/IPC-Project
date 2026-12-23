@@ -1,5 +1,21 @@
 @import url("../reservas/reservas.css");
 
+.waitlist-legend {
+    -fx-padding: 6 16 6 16;
+    -fx-background-color: -fx-surface-soft;
+    -fx-border-color: transparent transparent -fx-border transparent;
+}
+.legend-swatch {
+    -fx-min-width: 13px;
+    -fx-pref-width: 13px;
+    -fx-min-height: 13px;
+    -fx-pref-height: 13px;
+    -fx-background-color: #e7f3eb;
+    -fx-border-color: #8db79c;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
 .table-row-cell.row-fits {
     -fx-background-color: #e7f3eb;
 }

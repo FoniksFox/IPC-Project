@@ -14,10 +14,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
@@ -25,10 +25,13 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -45,6 +48,7 @@ import javafxmlapplication.shared.model.ReservationStatus;
 import javafxmlapplication.shared.model.Shift;
 import javafxmlapplication.shared.model.WaitlistEntry;
 import javafxmlapplication.shared.service.AvailabilityService;
+import javafxmlapplication.shared.service.ClientValidation;
 import javafxmlapplication.shared.service.RestaurantData;
 
 public class ConfiguracionController {
@@ -79,7 +83,7 @@ public class ConfiguracionController {
     @FXML private TableColumn<DiningTable, String> colReservaTerraza;
     @FXML private VBox listaTurnos;
     @FXML private Label resumen;
-    @FXML private Label detalleMesa;
+    @FXML private VBox detalleMesaContenido;
     @FXML private Button editarMesa;
     @FXML private Button unirMesas;
     @FXML private Button eliminarMesa;
@@ -100,6 +104,12 @@ public class ConfiguracionController {
         importeSenal.textProperty().addListener((obs, oldValue, newValue) -> cambiosSenal());
         minimoSenal.textProperty().addListener((obs, oldValue, newValue) -> cambiosSenal());
         horasCancelacion.textProperty().addListener((obs, oldValue, newValue) -> cambiosSenal());
+        importeSenal.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,6}([.,]\\d{0,2})?") ? change : null));
+        minimoSenal.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,3}") ? change : null));
+        horasCancelacion.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,3}") ? change : null));
         colMesaInterior.setCellValueFactory(c -> new javafx.beans.property.ReadOnlyStringWrapper(c.getValue().getDisplayId()));
         colAforoInterior.setCellValueFactory(new PropertyValueFactory<>("capacity"));
         colEstadoInterior.setCellValueFactory(c -> new javafx.beans.property.ReadOnlyStringWrapper(estadoMesa(c.getValue())));
@@ -159,7 +169,7 @@ public class ConfiguracionController {
             editarMesa.setDisable(true);
             unirMesas.setDisable(true);
             eliminarMesa.setDisable(true);
-            detalleMesa.setText("Selecciona una mesa para ver sus detalles.");
+            detalleMesaContenido.getChildren().setAll(new Label("Selecciona una mesa para ver sus detalles."));
             return;
         }
         boolean reservaActiva = tieneReservaActiva(mesa);
@@ -169,13 +179,58 @@ public class ConfiguracionController {
         unirMesas.setDisable(mesa.isCombination() || !mesa.isActive());
         eliminarMesa.setDisable(esComponente || reservaActiva || ofertaActiva);
         String estadoMesa = estadoMesa(mesa);
-        detalleMesa.setText(mesa.getDisplayId() + " · " + mesa.getCapacity() + " pers. · " + zonaTexto(mesa.getZone())
+        Label resumenMesa = new Label(mesa.getDisplayId() + " · " + mesa.getCapacity()
+                + " pers. · " + zonaTexto(mesa.getZone())
                 + "\n" + estadoMesa
                 + (mesa.isCombination() ? "\nUnión de: " + String.join(" y ", mesa.getComponentIds())
                 : "\nPuede unirse con cualquier mesa libre de la misma zona.")
                 + (mesa.isCombination() ? "\nVigencia: " + textoRango(mesa) : "")
-                + "\n\nDetalles:\n" + (mesa.getDescription().isBlank() ? "Sin detalles añadidos." : mesa.getDescription())
-                + "\n" + detalleReservaActiva(mesa));
+                + "\n\nDetalles:\n" + (mesa.getDescription().isBlank()
+                        ? "Sin detalles añadidos." : mesa.getDescription()));
+        resumenMesa.setWrapText(true);
+        resumenMesa.getStyleClass().add("table-detail-text");
+        detalleMesaContenido.getChildren().clear();
+        detalleMesaContenido.getChildren().add(resumenMesa);
+        List<Reservation> activas = reservasDeMesa(mesa);
+        if (!activas.isEmpty()) {
+            Label cabecera = new Label("Reservas activas · " + activas.size());
+            cabecera.getStyleClass().add("table-detail-heading");
+            detalleMesaContenido.getChildren().add(cabecera);
+            for (Reservation reserva : activas) {
+                Button abrirReserva = new Button(reserva.getDate().format(
+                        java.time.format.DateTimeFormatter.ofPattern("dd/MM"))
+                        + " · " + reserva.getTime() + " · " + reserva.getCustomerName()
+                        + " · " + reserva.getPartySize() + " pers.");
+                abrirReserva.getStyleClass().add("table-reservation-button");
+                abrirReserva.setMaxWidth(Double.MAX_VALUE);
+                abrirReserva.setWrapText(true);
+                abrirReserva.setTooltip(new Tooltip("Abrir reserva " + reserva.getCode()));
+                String codigo = reserva.getCode();
+                String mesaId = mesa.getId();
+                abrirReserva.setOnAction(event -> {
+                    javafxmlapplication.views.encargado.reservas.ReservaDialogoController.ver(ventana(), codigo);
+                    cargar();
+                    seleccionarMesa(mesaId);
+                });
+                detalleMesaContenido.getChildren().add(abrirReserva);
+            }
+        } else {
+            Label reservaLabel = new Label(detalleReservaActiva(mesa));
+            reservaLabel.setWrapText(true);
+            reservaLabel.getStyleClass().add("table-detail-text");
+            detalleMesaContenido.getChildren().add(reservaLabel);
+        }
+    }
+
+    private void seleccionarMesa(String id) {
+        DiningTable actualizada = buscarMesa(id);
+        if (actualizada == null) return;
+        if (actualizada.getZone() == DiningZone.INTERIOR) {
+            tablaInterior.getSelectionModel().select(actualizada);
+        } else {
+            tablaTerraza.getSelectionModel().select(actualizada);
+        }
+        actualizarDetalleMesa(actualizada);
     }
 
     private String textoReservaActiva(DiningTable mesa) {
@@ -268,7 +323,13 @@ public class ConfiguracionController {
             return;
         }
         TextField id = new TextField(existente == null ? "" : existente.getId());
+        id.setPromptText("Por ejemplo, M21");
+        id.setMaxWidth(Double.MAX_VALUE);
         TextField aforo = new TextField(existente == null ? "" : String.valueOf(existente.getCapacity()));
+        aforo.setPromptText("Número de personas");
+        aforo.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,3}") ? change : null));
+        aforo.setMaxWidth(Double.MAX_VALUE);
         TextArea descripcion = new TextArea(existente == null ? "" : existente.getDescription());
         descripcion.setPromptText("Accesibilidad, trona, ubicación, montaje u otras notas");
         descripcion.setWrapText(true);
@@ -276,6 +337,7 @@ public class ConfiguracionController {
         descripcion.setMaxWidth(Double.MAX_VALUE);
         ComboBox<DiningZone> zona = new ComboBox<>(FXCollections.observableArrayList(DiningZone.values()));
         zona.setValue(existente == null ? DiningZone.INTERIOR : existente.getZone());
+        zona.setMaxWidth(Double.MAX_VALUE);
         CheckBox activa = new CheckBox("Mesa activa");
         activa.setSelected(existente == null || existente.isActive());
         boolean estructuraBloqueada = existente != null
@@ -284,31 +346,38 @@ public class ConfiguracionController {
         aforo.setDisable(estructuraBloqueada);
         zona.setDisable(estructuraBloqueada);
         activa.setDisable(estructuraBloqueada);
-        GridPane form = formulario();
-        form.addRow(0, new Label("Identificador"), id);
-        form.addRow(1, new Label("Aforo máximo"), aforo);
-        form.addRow(2, new Label("Zona"), zona);
-        form.add(activa, 1, 3);
-        form.add(new Label("Detalles / notas"), 0, 4);
-        form.add(descripcion, 1, 4);
-        Dialog<ButtonType> dialog = dialogo(existente == null ? "Añadir mesa" : "Modificar mesa", form);
+        Label feedback = feedbackFormulario();
+        VBox form = formulario();
+        form.getChildren().addAll(
+                campoFormulario("Identificador", id, "Código corto, por ejemplo M21 o T8."),
+                campoFormulario("Aforo máximo", aforo, "Número de comensales que caben en la mesa."),
+                campoFormulario("Zona", zona, null),
+                activa,
+                campoFormulario("Detalles / notas", descripcion, null),
+                feedback);
+        final DiningTable mesaEditada = existente;
+        Dialog<ButtonType> dialog = dialogo(existente == null ? "Añadir mesa" : "Modificar mesa", form, feedback, () -> {
+            String nuevoId = id.getText().trim().toUpperCase(Locale.ROOT);
+            if (nuevoId.isEmpty() || nuevoId.contains(";")) {
+                return "Escribe un identificador de mesa (por ejemplo, M21).";
+            }
+            int capacidad;
+            try {
+                capacidad = Integer.parseInt(aforo.getText().trim());
+            } catch (NumberFormatException ex) {
+                return "Escribe el aforo como un número entero positivo.";
+            }
+            if (capacidad < 1) return "El aforo debe ser de al menos una persona.";
+            if (zona.getValue() == null) return "Selecciona la zona de la mesa.";
+            boolean duplicado = mesas.stream().anyMatch(otra -> otra != mesaEditada
+                    && otra.getId().equalsIgnoreCase(nuevoId));
+            if (duplicado) return "Ya existe una mesa con el identificador " + nuevoId + ".";
+            return null;
+        });
         if (!dialog.showAndWait().filter(ButtonType.OK::equals).isPresent()) return;
 
         String nuevoId = id.getText().trim().toUpperCase();
-        int capacidad;
-        try {
-            capacidad = Integer.parseInt(aforo.getText().trim());
-            if (nuevoId.isEmpty() || nuevoId.contains(";") || capacidad < 1) throw new IllegalArgumentException();
-        } catch (IllegalArgumentException | DateTimeException ex) {
-            error("Datos no válidos", "Introduce un identificador y un aforo máximo positivo.");
-            return;
-        }
-        for (DiningTable otra : mesas) {
-            if (otra != existente && otra.getId().equalsIgnoreCase(nuevoId)) {
-                error("Identificador duplicado", "Ya existe una mesa con el identificador " + nuevoId + ".");
-                return;
-            }
-        }
+        int capacidad = Integer.parseInt(aforo.getText().trim());
         if (existente == null) {
             existente = new DiningTable(nuevoId, zona.getValue(), capacidad);
             mesas.add(existente);
@@ -382,59 +451,62 @@ public class ConfiguracionController {
                 (primera.getCapacity() + segunda.getValue().getCapacity()) + " personas");
         segunda.valueProperty().addListener((obs, old, value) -> actualizarAforo.run());
         actualizarAforo.run();
-        GridPane form = formulario();
-        form.addRow(0, new Label("Primera mesa"), new Label(primera.getId() + " · " + zonaTexto(primera.getZone())));
-        form.addRow(1, new Label("Otra mesa"), segunda);
-        form.addRow(2, new Label("Capacidad resultante"), aforo);
-        form.addRow(3, new Label("Unir desde (inclusive)"), desde);
-        form.addRow(4, new Label("Separar hasta (inclusive; vacío = hasta eliminar la unión)"), hasta);
-        form.add(new Label("Sin fecha final, la unión se mantiene hasta eliminarla. Las mesas originales siguen disponibles fuera del rango."), 0, 5, 2, 1);
-        Dialog<ButtonType> dialog = dialogo("Crear mesa unida", form);
+        Label feedback = feedbackFormulario();
+        VBox form = formulario();
+        form.getChildren().addAll(
+                campoFormulario("Primera mesa", new Label(primera.getId() + " · " + zonaTexto(primera.getZone())), null),
+                campoFormulario("Otra mesa", segunda, null),
+                campoFormulario("Capacidad resultante", aforo, null),
+                campoFormulario("Unir desde (inclusive)", desde, null),
+                campoFormulario("Separar hasta (inclusive; vacío significa sin fecha final)", hasta, null),
+                new Label("Sin fecha final, la unión se mantiene hasta eliminarla. Las mesas originales siguen disponibles fuera del rango."),
+                feedback);
+        Dialog<ButtonType> dialog = dialogo("Crear mesa unida", form, feedback, () -> {
+            if (segunda.getValue() == null) return "Selecciona la otra mesa que quieres unir.";
+            LocalDate inicio = desde.getValue();
+            LocalDate fin = hasta.getValue();
+            if (inicio == null) return "Indica desde qué fecha estará vigente la unión.";
+            if (fin != null && fin.isBefore(inicio)) return "La fecha final debe ser igual o posterior a la inicial.";
+            Set<String> componentes = new HashSet<>(Arrays.asList(primera.getId(), segunda.getValue().getId()));
+            for (DiningTable unionExistente : mesas) {
+                if (unionExistente.isCombination()
+                        && !java.util.Collections.disjoint(componentes, unionExistente.getComponentIds())
+                        && rangosSeSolapan(inicio, fin, unionExistente.getValidFrom(), unionExistente.getValidUntil())) {
+                    return "Una de esas mesas ya forma parte de otra unión durante parte del rango ("
+                            + textoRango(unionExistente) + "). Cambia las fechas o la mesa.";
+                }
+            }
+            try {
+                RestaurantData.Snapshot snapshot = datos.snapshot();
+                for (Reservation reserva : snapshot.reservations) {
+                    if ((reserva.getStatus() == ReservationStatus.CONFIRMED || reserva.getStatus() == ReservationStatus.ARRIVED)
+                            && dentroDelRango(reserva.getDate(), inicio, fin)
+                            && !java.util.Collections.disjoint(componentes,
+                                    AvailabilityService.expandTableIds(snapshot, reserva.getTableId()))) {
+                        return "La mesa " + reserva.getTableId() + " tiene una reserva activa en ese rango. "
+                                + "Reasigna la reserva o ajusta las fechas.";
+                    }
+                }
+                for (WaitlistEntry solicitud : snapshot.waitlist) {
+                    if (solicitud.isOffered() && dentroDelRango(solicitud.getDate(), inicio, fin)
+                            && !java.util.Collections.disjoint(componentes,
+                                    AvailabilityService.expandTableIds(snapshot, solicitud.getOfferedTableId()))) {
+                        return "Hay una oferta activa de lista de espera para una de esas mesas en ese rango.";
+                    }
+                }
+            } catch (IOException ex) {
+                return "No se pudieron comprobar las reservas. Inténtalo de nuevo.";
+            }
+            return null;
+        });
         if (!dialog.showAndWait().filter(ButtonType.OK::equals).isPresent() || segunda.getValue() == null) return;
         DiningTable otra = segunda.getValue();
         LocalDate inicio = desde.getValue();
         LocalDate fin = hasta.getValue();
-        if (inicio == null || (fin != null && fin.isBefore(inicio))) {
-            error("Rango de fechas no válido", "Indica una fecha inicial y una fecha final igual o posterior.");
-            return;
-        }
         Set<String> componentes = new HashSet<>(Arrays.asList(primera.getId(), otra.getId()));
-        for (DiningTable unionExistente : mesas) {
-            if (!unionExistente.isCombination()
-                    || java.util.Collections.disjoint(componentes, unionExistente.getComponentIds())) continue;
-            if (rangosSeSolapan(inicio, fin, unionExistente.getValidFrom(), unionExistente.getValidUntil())) {
-                error("Unión incompatible", "Una de las mesas ya forma parte de otra unión durante parte de ese rango ("
-                        + textoRango(unionExistente) + ").");
-                return;
-            }
-        }
-        try {
-            RestaurantData.Snapshot snapshot = datos.snapshot();
-            for (Reservation reserva : snapshot.reservations) {
-                if ((reserva.getStatus() == ReservationStatus.CONFIRMED || reserva.getStatus() == ReservationStatus.ARRIVED)
-                        && dentroDelRango(reserva.getDate(), inicio, fin)
-                        && !java.util.Collections.disjoint(componentes, AvailabilityService.expandTableIds(snapshot, reserva.getTableId()))) {
-                    error("No se pueden unir estas mesas", "La mesa " + reserva.getTableId()
-                            + " tiene una reserva activa dentro del rango. Reasigna o cambia las fechas.");
-                    return;
-                }
-            }
-            for (javafxmlapplication.shared.model.WaitlistEntry solicitud : snapshot.waitlist) {
-                if (solicitud.isOffered()
-                        && dentroDelRango(solicitud.getDate(), inicio, fin)
-                        && !java.util.Collections.disjoint(componentes,
-                                AvailabilityService.expandTableIds(snapshot, solicitud.getOfferedTableId()))) {
-                    error("No se pueden unir estas mesas", "Una oferta activa de la lista de espera utiliza una de las mesas dentro del rango.");
-                    return;
-                }
-            }
-        } catch (IOException ex) {
-            error("No se pudieron comprobar las reservas", ex.getMessage());
-            return;
-        }
         if (!confirmar("¿Crear la mesa " + primera.getId() + "+" + otra.getId() + "?",
                 "La unión estará vigente " + fechaTexto(inicio) + " – " + (fin == null ? "sin fecha final" : fechaTexto(fin))
-                        + ". Fuera de ese periodo las mesas podrán usarse por separado.")) return;
+                        + ". Fuera de ese periodo las mesas podrán usarse por separado.", "Crear unión")) return;
         DiningTable union = new DiningTable(nuevoIdUnion(), primera.getZone(),
                 primera.getCapacity() + otra.getCapacity());
         union.setComponentIds(Arrays.asList(primera.getId(), otra.getId()));
@@ -529,26 +601,45 @@ public class ConfiguracionController {
     @FXML
     private void anadirTurno() {
         TextField nombre = new TextField();
+        nombre.setPromptText("Por ejemplo, Comida");
+        nombre.setMaxWidth(Double.MAX_VALUE);
         TextField inicio = new TextField("13:00");
+        inicio.setPromptText("HH:mm");
+        inicio.setTextFormatter(formatoHora());
         TextField fin = new TextField("16:30");
+        fin.setPromptText("HH:mm");
+        fin.setTextFormatter(formatoHora());
         HBox dias = crearSelectoresDias(EnumSet.allOf(DayOfWeek.class));
-        GridPane form = formulario();
-        form.addRow(0, new Label("Nombre del turno"), nombre);
-        form.addRow(1, new Label("Hora de inicio (HH:mm)"), inicio);
-        form.addRow(2, new Label("Hora de fin (HH:mm)"), fin);
-        form.add(new Label("Días aplicables"), 0, 3);
-        form.add(dias, 1, 3);
-        Dialog<ButtonType> dialog = dialogo("Nuevo turno", form);
+        Label feedback = feedbackFormulario();
+        VBox form = formulario();
+        form.getChildren().addAll(
+                campoFormulario("Nombre del turno", nombre, null),
+                campoFormulario("Hora de inicio", inicio, "Formato de 24 horas, por ejemplo 13:00."),
+                campoFormulario("Hora de fin", fin, "Debe ser posterior a la hora de inicio."),
+                campoFormulario("Días aplicables", dias, "Selecciona uno o varios días."),
+                feedback);
+        validarAlSalir(nombre, () -> errorNombreTurno(nombre.getText()), feedback);
+        validarAlSalir(inicio, () -> errorHoraTurno(inicio.getText(), fin.getText(), true), feedback);
+        validarAlSalir(fin, () -> errorHoraTurno(inicio.getText(), fin.getText(), false), feedback);
+        Dialog<ButtonType> dialog = dialogo("Nuevo turno", form, feedback, () -> {
+            try {
+                Shift turno = new Shift(nombre.getText().trim(),
+                        LocalTime.parse(inicio.getText().trim()), LocalTime.parse(fin.getText().trim()));
+                turno.setDays(diasSeleccionados(dias));
+                validarTurno(turno, null);
+                return null;
+            } catch (IllegalArgumentException | DateTimeException ex) {
+                return ex.getMessage() == null
+                        ? "Comprueba el nombre, las horas y los días seleccionados."
+                        : ex.getMessage();
+            }
+        });
         if (!dialog.showAndWait().filter(ButtonType.OK::equals).isPresent()) return;
-        try {
-            Shift turno = new Shift(nombre.getText().trim(), LocalTime.parse(inicio.getText().trim()), LocalTime.parse(fin.getText().trim()));
-            turno.setDays(diasSeleccionados(dias));
-            validarTurno(turno, null);
-            turnos.add(turno);
-            guardarTurnos("Turno guardado.");
-        } catch (IllegalArgumentException | DateTimeException ex) {
-            error("No se pudo guardar el turno", ex.getMessage() == null ? "Comprueba el nombre, las horas y los días." : ex.getMessage());
-        }
+        Shift turno = new Shift(nombre.getText().trim(),
+                LocalTime.parse(inicio.getText().trim()), LocalTime.parse(fin.getText().trim()));
+        turno.setDays(diasSeleccionados(dias));
+        turnos.add(turno);
+        guardarTurnos("Turno guardado.");
     }
 
     private void actualizarTurnos() {
@@ -573,7 +664,11 @@ public class ConfiguracionController {
 
     private VBox crearTarjetaTurno(Shift turno) {
         TextField inicio = new TextField(turno.getStart().toString());
+        inicio.setPromptText("HH:mm");
+        inicio.setTextFormatter(formatoHora());
         TextField fin = new TextField(turno.getEnd().toString());
+        fin.setPromptText("HH:mm");
+        fin.setTextFormatter(formatoHora());
         HBox dias = crearSelectoresDias(turno.getDays());
         CheckBox activo = new CheckBox("Activo");
         activo.setSelected(turno.isActive());
@@ -586,12 +681,16 @@ public class ConfiguracionController {
         HBox horas = new HBox(12, campo("Hora de inicio", inicio), campo("Hora de fin", fin));
         HBox.setHgrow(horas.getChildren().get(0), javafx.scene.layout.Priority.ALWAYS);
         HBox.setHgrow(horas.getChildren().get(1), javafx.scene.layout.Priority.ALWAYS);
-        HBox diasRow = new HBox(8, new Label("Días de la semana activos:"), dias);
+        VBox diasGroup = campoFormulario("Días de la semana activos", dias, null);
+        Label feedback = feedbackFormulario();
         Button guardar = new Button("Guardar turno");
         guardar.getStyleClass().add("secondary-button");
         guardar.setDisable(true);
         Runnable marcarModificado = () -> {
             guardar.setDisable(false);
+            feedback.setText("");
+            feedback.setVisible(false);
+            feedback.setManaged(false);
             estadoTurnos.setText("Hay cambios sin guardar en «" + turno.getName() + "».");
             estadoTurnos.getStyleClass().setAll("shift-feedback", "shift-pending");
             estadoTurnos.setVisible(true);
@@ -615,7 +714,9 @@ public class ConfiguracionController {
                 turno.setActive(actualizado.isActive());
                 guardarTurnos("Turno «" + turno.getName() + "» guardado.");
             } catch (IllegalArgumentException | DateTimeException ex) {
-                error("No se pudo guardar el turno", ex.getMessage() == null ? "Comprueba las horas y los días." : ex.getMessage());
+                feedback.setText(ex.getMessage() == null ? "Comprueba las horas y los días." : ex.getMessage());
+                feedback.setVisible(true);
+                feedback.setManaged(true);
             }
         });
         Button eliminar = new Button("Eliminar turno");
@@ -626,12 +727,16 @@ public class ConfiguracionController {
             guardarTurnos("Turno eliminado.");
         });
         HBox acciones = new HBox(8, guardar, eliminar);
-        card.getChildren().addAll(titulo, horas, diasRow, acciones);
+        card.getChildren().addAll(titulo, horas, diasGroup, feedback, acciones);
         return card;
     }
 
     private HBox campo(String etiqueta, TextField input) {
-        VBox box = new VBox(5, new Label(etiqueta), input);
+        input.setMaxWidth(Double.MAX_VALUE);
+        Label label = new Label(etiqueta);
+        label.getStyleClass().add("form-label");
+        VBox box = new VBox(5, label, input);
+        box.setFillWidth(true);
         return new HBox(box);
     }
 
@@ -679,6 +784,57 @@ public class ConfiguracionController {
         if (turno.getDays().isEmpty()) throw new IllegalArgumentException("Selecciona al menos un día.");
     }
 
+    private String errorNombreTurno(String valor) {
+        String nombre = valor == null ? "" : valor.trim();
+        if (nombre.isEmpty() || nombre.contains(";")) {
+            return "Introduce un nombre para el turno.";
+        }
+        if (turnos.stream().anyMatch(otro -> otro.getName().equalsIgnoreCase(nombre))) {
+            return "Ya existe un turno con ese nombre.";
+        }
+        return null;
+    }
+
+    private static String errorHoraTurno(String inicio, String fin, boolean esInicio) {
+        String valor = esInicio ? inicio : fin;
+        try {
+            LocalTime.parse(valor == null ? "" : valor.trim());
+        } catch (DateTimeException ex) {
+            return "Escribe la hora con el formato HH:mm, por ejemplo 13:00.";
+        }
+        try {
+            LocalTime horaInicio = LocalTime.parse(inicio.trim());
+            LocalTime horaFin = LocalTime.parse(fin.trim());
+            if (!horaInicio.isBefore(horaFin)) {
+                return esInicio
+                        ? "La hora de inicio debe ser anterior a la hora de fin."
+                        : "La hora de fin debe ser posterior a la hora de inicio.";
+            }
+        } catch (DateTimeException | NullPointerException ex) {
+            // El otro campo aún no está completo; se validará cuando pierda el foco.
+        }
+        return null;
+    }
+
+    private static void validarAlSalir(TextField campo, Supplier<String> validar, Label feedback) {
+        campo.focusedProperty().addListener((observable, teniaFoco, tieneFoco) -> {
+            if (tieneFoco) return;
+            String error = validar.get();
+            campo.getStyleClass().remove("field-error");
+            if (error != null) {
+                campo.getStyleClass().add("field-error");
+                feedbackFormulario(feedback, error);
+            } else {
+                feedbackFormulario(feedback, "");
+            }
+        });
+    }
+
+    private static void feedbackFormulario(Label feedback, String mensaje) {
+        feedback.setText(mensaje == null ? "" : mensaje);
+        feedback.setVisible(mensaje != null && !mensaje.isEmpty());
+    }
+
     private void guardarTurnos(String mensaje) {
         try {
             datos.saveShifts(turnos);
@@ -718,8 +874,10 @@ public class ConfiguracionController {
             double importe = Double.parseDouble(importeSenal.getText().trim().replace(',', '.'));
             int minimo = Integer.parseInt(minimoSenal.getText().trim());
             int horas = Integer.parseInt(horasCancelacion.getText().trim());
-            if (!Double.isFinite(importe) || importe <= 0 || minimo < 1 || horas < 0) {
-                throw new IllegalArgumentException("El importe y el mínimo de comensales deben ser positivos; el plazo no puede ser negativo.");
+            if (!Double.isFinite(importe) || importe <= 0 || minimo < 1
+                    || minimo > ClientValidation.MAX_PARTY || horas < 0) {
+                throw new IllegalArgumentException("El importe debe ser positivo, el mínimo debe estar entre 1 y "
+                        + ClientValidation.MAX_PARTY + " personas y el plazo no puede ser negativo.");
             }
             DepositPolicy nueva = new DepositPolicy(senalActiva.isSelected(), importe, minimo, horas);
             datos.saveDepositPolicy(nueva);
@@ -766,38 +924,109 @@ public class ConfiguracionController {
         estadoSenal.setManaged(!mensaje.isEmpty());
     }
 
-    private static GridPane formulario() {
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(10);
-        grid.setPrefWidth(430);
-        return grid;
+    private static VBox formulario() {
+        VBox form = new VBox(12);
+        form.setPrefWidth(430);
+        form.setFillWidth(true);
+        return form;
     }
 
-    private static Dialog<ButtonType> dialogo(String titulo, GridPane contenido) {
+    private static VBox campoFormulario(String etiqueta, Node control, String ayuda) {
+        Label label = new Label(etiqueta);
+        label.getStyleClass().add("form-label");
+        VBox grupo = new VBox(5);
+        grupo.setFillWidth(true);
+        if (control instanceof javafx.scene.layout.Region) {
+            ((javafx.scene.layout.Region) control).setMaxWidth(Double.MAX_VALUE);
+        }
+        grupo.getChildren().addAll(label, control);
+        if (ayuda != null && !ayuda.isBlank()) {
+            Label hint = new Label(ayuda);
+            hint.getStyleClass().add("form-hint");
+            hint.setWrapText(true);
+            grupo.getChildren().add(hint);
+        }
+        return grupo;
+    }
+
+    private static Label feedbackFormulario() {
+        Label feedback = new Label();
+        feedback.getStyleClass().add("form-error");
+        feedback.setWrapText(true);
+        feedback.setVisible(false);
+        // Reserva un espacio estable para que un error no desplace los botones del diálogo.
+        feedback.setMinHeight(46);
+        feedback.setPrefHeight(46);
+        feedback.setMaxHeight(58);
+        return feedback;
+    }
+
+    private static TextFormatter<String> formatoHora() {
+        return new TextFormatter<>(change -> change.getControlNewText().matches("\\d{0,2}(:\\d{0,2})?")
+                ? change : null);
+    }
+
+    private static Dialog<ButtonType> dialogo(String titulo, VBox contenido, Label feedback,
+            Supplier<String> validar) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(titulo);
         dialog.setHeaderText(titulo);
-        dialog.getDialogPane().setContent(contenido);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, ButtonType.OK);
-        dialog.getDialogPane().lookupButton(ButtonType.OK).setDisable(false);
+        dialog.getDialogPane().getStylesheets().add(
+                ConfiguracionController.class.getResource("configuracion.css").toExternalForm());
+        dialog.getDialogPane().getStyleClass().add("config-dialog");
+        ScrollPane scroll = new ScrollPane(contenido);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setPrefViewportHeight(330);
+        dialog.getDialogPane().setContent(scroll);
+        dialog.getDialogPane().setPrefSize(480, 430);
+        dialog.getDialogPane().setMinHeight(390);
+        dialog.getDialogPane().setMaxHeight(500);
+        dialog.setResizable(true);
+        Button cancelar = new Button("Cancelar");
+        cancelar.getStyleClass().add("secondary-button");
+        cancelar.setCancelButton(true);
+        Button aceptar = new Button("Aceptar");
+        aceptar.getStyleClass().add("primary-button");
+        aceptar.setDefaultButton(true);
+        HBox acciones = new HBox(8, cancelar, aceptar);
+        acciones.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+        acciones.setPadding(new javafx.geometry.Insets(8, 0, 4, 0));
+        contenido.getChildren().add(acciones);
+        aceptar.setOnAction(event -> {
+            String error = validar.get();
+            if (error != null) {
+                feedback.setText(error);
+                feedback.setVisible(true);
+                feedback.setManaged(true);
+                scroll.setVvalue(1);
+            } else {
+                feedback.setText("");
+                feedback.setVisible(false);
+                feedback.setManaged(false);
+                dialog.setResult(ButtonType.OK);
+                dialog.close();
+            }
+        });
+        cancelar.setOnAction(event -> {
+            dialog.setResult(ButtonType.CANCEL);
+            dialog.close();
+        });
         return dialog;
     }
 
     private boolean confirmar(String titulo, String mensaje) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.CANCEL, ButtonType.OK);
-        alert.setTitle(titulo);
-        alert.setHeaderText(titulo);
-        alert.initOwner(ventana());
-        return alert.showAndWait().filter(ButtonType.OK::equals).isPresent();
+        return confirmar(titulo, mensaje, "Eliminar");
+    }
+
+    private boolean confirmar(String titulo, String mensaje, String accion) {
+        return javafxmlapplication.views.encargado.reservas.Pantallas
+                .confirmar(ventana(), titulo, mensaje, accion);
     }
 
     private void error(String titulo, String mensaje) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, mensaje, ButtonType.OK);
-        alert.setTitle(titulo);
-        alert.setHeaderText(titulo);
-        alert.initOwner(ventana());
-        alert.showAndWait();
+        javafxmlapplication.views.encargado.reservas.Pantallas.error(ventana(), titulo, mensaje);
     }
 
     private Window ventana() {

@@ -20,6 +20,7 @@
                 accessibleText="Cerrar"/>
     </HBox>
     <VBox spacing="14" styleClass="dialog-body">
+        <HBox fx:id="flowSteps" styleClass="flow-stepper"/>
         <HBox spacing="12" alignment="CENTER_LEFT">
             <SVGPath content="M3 5h16v14H3z M3 9h16 M7 3v4 M15 3v4" style="-fx-fill: transparent; -fx-stroke: black; -fx-stroke-width: 1.6;"/>
             <Label fx:id="dateLabel" styleClass="summary-big"/>

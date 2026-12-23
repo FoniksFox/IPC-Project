@@ -19,7 +19,7 @@
         <Button fx:id="closeButton" text="✕" styleClass="close-button" onAction="#onMasTarde" cancelButton="true"
                 accessibleText="Cerrar"/>
     </HBox>
-    <VBox spacing="10" styleClass="dialog-body">
+    <VBox spacing="16" styleClass="dialog-body">
         <Label fx:id="messageLabel" wrapText="true" maxWidth="318"/>
         <Label fx:id="summaryLabel" wrapText="true" maxWidth="318" styleClass="frame"/>
         <VBox alignment="CENTER" spacing="6">

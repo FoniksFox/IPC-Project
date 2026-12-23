@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/22.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="javafxmlapplication.views.cliente.dialogos.AvisoController"
+      stylesheets="@dialogos.css" styleClass="cliente-root, dialog" prefWidth="360" maxWidth="420">
+    <HBox styleClass="top-bar" alignment="CENTER_LEFT">
+        <Label fx:id="titleLabel" styleClass="top-title" wrapText="true"/>
+        <Pane HBox.hgrow="ALWAYS"/>
+        <Button text="✕" styleClass="close-button" onAction="#onCancel" cancelButton="true"
+                accessibleText="Cerrar"/>
+    </HBox>
+    <VBox spacing="16" styleClass="dialog-body">
+        <Label fx:id="messageLabel" styleClass="notice-message" wrapText="true"/>
+        <HBox fx:id="buttonBox" alignment="CENTER_RIGHT" spacing="10">
+            <Button fx:id="cancelButton" styleClass="secondary-button" onAction="#onCancel"/>
+            <Button fx:id="acceptButton" styleClass="primary-button" onAction="#onAccept" defaultButton="true"/>
+            <padding><Insets top="4"/></padding>
+        </HBox>
+    </VBox>
+</VBox>

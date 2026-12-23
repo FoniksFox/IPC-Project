@@ -4,27 +4,34 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/22.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="javafxmlapplication.views.inicio.InicioController"
-            prefWidth="1100.0" prefHeight="720.0"
-            stylesheets="@inicio.css">
+             prefWidth="1100.0" prefHeight="720.0"
+             stylesheets="@inicio.css">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT">
+            <padding><Insets left="24" right="24" top="12" bottom="12"/></padding>
+            <Label text="Reservas del restaurante" styleClass="top-title"/>
+        </HBox>
+    </top>
     <center>
-        <VBox alignment="CENTER" spacing="18.0" maxWidth="420.0">
+        <VBox alignment="CENTER" spacing="18.0" prefWidth="420.0" minWidth="360.0" maxWidth="420.0"
+              prefHeight="310.0" maxHeight="310.0" styleClass="entry-card">
             <padding>
                 <Insets top="36.0" right="36.0" bottom="36.0" left="36.0"/>
             </padding>
             <children>
-                <Label text="Reservas del restaurante" styleClass="page-title"/>
-                <Label text="¿Cómo quieres entrar?" styleClass="subtitle"/>
+                <Label text="Selecciona un perfil" styleClass="page-title"/>
                 <Button text="Entrar como cliente"
-                        prefWidth="320.0" prefHeight="52.0"
+                        maxWidth="Infinity" prefHeight="52.0"
                         onAction="#openCustomer"
                         styleClass="primary-button"/>
                 <Button text="Entrar como encargado"
-                        prefWidth="320.0" prefHeight="52.0"
+                        maxWidth="Infinity" prefHeight="52.0"
                         onAction="#openStaff"
                         styleClass="secondary-button"/>
             </children>

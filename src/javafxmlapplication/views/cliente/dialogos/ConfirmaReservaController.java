@@ -4,6 +4,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafxmlapplication.shared.service.BookingRequest;
 import javafxmlapplication.shared.service.PaymentMethod;
@@ -15,6 +16,7 @@ public class ConfirmaReservaController {
 
     @FXML private Button closeButton;
     @FXML private Label dateLabel;
+    @FXML private HBox flowSteps;
     @FXML private Label timeLabel;
     @FXML private Label partyLabel;
     @FXML private Label zoneLabel;
@@ -26,6 +28,9 @@ public class ConfirmaReservaController {
     private boolean confirmed;
 
     public void setData(BookingRequest req, String code, PaymentReceipt receipt) {
+        flowSteps.getChildren().setAll(receipt == null
+                ? ClienteSession.flowStepper(2, "Datos", "Confirmación").getChildren()
+                : ClienteSession.flowStepper(3, "Datos", "Señal", "Confirmación").getChildren());
         dateLabel.setText(ClienteSession.longDate(req.getDate()));
         timeLabel.setText(req.getTime().toString());
         partyLabel.setText(req.getPartySize() + (req.getPartySize() == 1 ? " persona" : " personas"));

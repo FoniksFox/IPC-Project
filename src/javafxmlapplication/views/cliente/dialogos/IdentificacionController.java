@@ -5,8 +5,10 @@ import java.util.Optional;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafxmlapplication.shared.service.ClientValidation;
 import javafxmlapplication.shared.service.IdentificationService;
 import javafxmlapplication.views.cliente.ClienteSession;
@@ -31,6 +33,13 @@ public class IdentificacionController {
 
     @FXML
     private void initialize() {
+        errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
+        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
+        codeField.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,6}") ? change : null));
+        validarAlSalir(phoneField, () -> ClientValidation.phoneError(phoneField.getText()));
+        validarAlSalir(codeField, () -> codeField.isDisabled() || codeField.getText().matches("\\d{6}")
+                ? null : "El código debe tener 6 cifras.");
         if (ClienteSession.phone != null) {
             phoneField.setText(ClienteSession.phone);
         }
@@ -42,6 +51,8 @@ public class IdentificacionController {
         String error = ClientValidation.phoneError(phoneField.getText());
         if (error != null) {
             errorLabel.setText(error);
+            phoneField.getStyleClass().add("field-error");
+            phoneField.requestFocus();
             return;
         }
         try {
@@ -49,6 +60,8 @@ public class IdentificacionController {
             if (!code.isPresent()) {
                 errorLabel.setText("No hay ninguna reserva ni solicitud de lista de espera con ese teléfono. "
                         + "Revisa el número.");
+                phoneField.getStyleClass().add("field-error");
+                phoneField.requestFocus();
                 return;
             }
             errorLabel.setText("");
@@ -79,6 +92,7 @@ public class IdentificacionController {
             ClienteSession.close(closeButton);
         } else {
             codeField.clear();
+            codeField.getStyleClass().add("field-error");
             errorLabel.setText("El código no es correcto o ha caducado. Revísalo o pide otro con «Reenviar código».");
         }
     }
@@ -91,5 +105,23 @@ public class IdentificacionController {
     /** Teléfono identificado, o null si se ha cancelado. */
     public String getIdentifiedPhone() {
         return identifiedPhone;
+    }
+
+    private void validarAlSalir(Control campo, java.util.function.Supplier<String> validar) {
+        final String[] ultimoErrorDelCampo = {null};
+        campo.focusedProperty().addListener((observable, teniaFoco, tieneFoco) -> {
+            if (tieneFoco) return;
+            String error = validar.get();
+            campo.getStyleClass().remove("field-error");
+            if (error != null) {
+                campo.getStyleClass().add("field-error");
+                ultimoErrorDelCampo[0] = error;
+                errorLabel.setText(error);
+            } else if (ultimoErrorDelCampo[0] != null
+                    && ultimoErrorDelCampo[0].equals(errorLabel.getText())) {
+                errorLabel.setText("");
+                ultimoErrorDelCampo[0] = null;
+            }
+        });
     }
 }

@@ -6,23 +6,22 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import javafx.geometry.Pos;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.DialogPane;
 import javafxmlapplication.shared.model.DiningZone;
 import javafxmlapplication.shared.service.BookingRequest;
 import javafxmlapplication.shared.service.PaymentReceipt;
 import javafxmlapplication.shared.service.RestaurantData;
+import javafxmlapplication.views.cliente.dialogos.AvisoController;
 
 /**
  * Estado compartido de la parte cliente mientras la ventana móvil está abierta
@@ -112,40 +111,34 @@ public final class ClienteSession {
     }
 
     public static void info(Node owner, String title, String text) {
-        Alert a = alert(owner, AlertType.INFORMATION, title, text);
-        a.showAndWait();
+        notice(owner, title, text, "Entendido", null);
     }
 
     public static void error(Node owner, String text) {
-        Alert a = alert(owner, AlertType.WARNING, "No se puede continuar", text);
-        a.showAndWait();
+        notice(owner, "No se puede continuar", text, "Entendido", null);
     }
 
     /** Pide confirmación con dos botones; devuelve true si se pulsa el primero. */
     public static boolean confirm(Node owner, String title, String text, String yes, String no) {
-        Alert a = alert(owner, AlertType.CONFIRMATION, title, text);
-        ButtonType si = new ButtonType(yes, ButtonBar.ButtonData.OK_DONE);
-        ButtonType nope = new ButtonType(no, ButtonBar.ButtonData.CANCEL_CLOSE);
-        a.getButtonTypes().setAll(si, nope);
-        return a.showAndWait().orElse(nope) == si;
+        try {
+            Dialog<AvisoController> d = dialog(owner, "Aviso.fxml");
+            d.controller.setData(title, text, yes, no);
+            d.stage.showAndWait();
+            return d.controller.isAccepted();
+        } catch (IOException e) {
+            error(owner, "No se ha podido mostrar el diálogo: " + e.getMessage());
+            return false;
+        }
     }
 
-    private static Alert alert(Node owner, AlertType type, String title, String text) {
-        Alert a = new Alert(type);
-        if (owner != null && owner.getScene() != null) {
-            a.initOwner(owner.getScene().getWindow());
+    private static void notice(Node owner, String title, String text, String accept, String cancel) {
+        try {
+            Dialog<AvisoController> d = dialog(owner, "Aviso.fxml");
+            d.controller.setData(title, text, accept, cancel);
+            d.stage.showAndWait();
+        } catch (IOException e) {
+            e.printStackTrace();
         }
-        a.setTitle(title);
-        a.setHeaderText(title);
-        a.setContentText(text);
-        // Mismo aspecto que el resto de la aplicación (colores, letra y botones del estilo común).
-        a.setGraphic(null);
-        DialogPane pane = a.getDialogPane();
-        pane.getStylesheets().add(ClienteSession.class.getResource(DIALOGOS + "alertas.css").toExternalForm());
-        pane.getStyleClass().add("app-alert");
-        pane.setMinWidth(340);
-        pane.setPrefWidth(360);
-        return a;
     }
 
     /** Nombre de la zona tal y como lo ve el cliente; null es «Cualquiera». */
@@ -169,6 +162,32 @@ public final class ClienteSession {
     /** «60,00 €». */
     public static String euros(double amount) {
         return String.format(ES, "%.2f €", amount);
+    }
+
+    /** Indicador compacto de progreso del flujo de reserva. */
+    public static HBox flowStepper(int pasoActivo, String... nombres) {
+        HBox stepper = new HBox(7);
+        stepper.setAlignment(Pos.CENTER_LEFT);
+        stepper.getStyleClass().add("flow-stepper");
+        for (int i = 0; i < nombres.length; i++) {
+            HBox paso = new HBox(6);
+            paso.setAlignment(Pos.CENTER_LEFT);
+            paso.getStyleClass().add("step-item");
+            paso.getStyleClass().add(i + 1 == pasoActivo ? "step-current"
+                    : (i + 1 < pasoActivo ? "step-complete" : "step-upcoming"));
+            Label punto = new Label(String.valueOf(i + 1));
+            punto.getStyleClass().add("step-dot");
+            Label nombre = new Label(nombres[i]);
+            nombre.getStyleClass().add("step-name");
+            paso.getChildren().addAll(punto, nombre);
+            stepper.getChildren().add(paso);
+            if (i < nombres.length - 1) {
+                Label conector = new Label("›");
+                conector.getStyleClass().add("step-connector");
+                stepper.getChildren().add(conector);
+            }
+        }
+        return stepper;
     }
 
     /** Recibo del pago de la señal en curso, o null si no hay señal. */

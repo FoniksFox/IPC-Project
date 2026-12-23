@@ -31,9 +31,10 @@
         </StackPane>
     </top>
     <center>
-        <VBox spacing="10">
+        <VBox spacing="12">
             <padding><Insets top="16" right="22" bottom="20" left="22"/></padding>
 
+            <HBox fx:id="flowSteps" styleClass="flow-stepper"/>
             <Label text="Detalle del pago" styleClass="section-title"/>
             <GridPane vgap="8">
                 <padding><Insets left="12" right="6"/></padding>
@@ -71,11 +72,11 @@
                 <TextField fx:id="holderField" promptText="Como aparece en la tarjeta"/>
                 <HBox spacing="20">
                     <VBox.margin><Insets top="4"/></VBox.margin>
-                    <VBox spacing="6">
+                    <VBox spacing="8">
                         <Label text="Caducidad"/>
                         <TextField fx:id="expiryField" promptText="MM/YY" prefWidth="130"/>
                     </VBox>
-                    <VBox spacing="6">
+                    <VBox spacing="8">
                         <Label text="CVV"/>
                         <TextField fx:id="cvvField" promptText="3 o 4 cifras" prefWidth="110"/>
                     </VBox>

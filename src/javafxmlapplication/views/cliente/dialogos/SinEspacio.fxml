@@ -19,7 +19,7 @@
         <Button fx:id="closeButton" text="✕" styleClass="close-button" onAction="#onVolver" cancelButton="true"
                 accessibleText="Cerrar"/>
     </HBox>
-    <VBox spacing="12" styleClass="dialog-body">
+    <VBox spacing="16" styleClass="dialog-body">
         <Label fx:id="messageLabel" wrapText="true" maxWidth="318"/>
         <Label text="Horarios y zonas libres ese día:" style="-fx-font-weight: bold;"/>
         <Label fx:id="slotsLabel" wrapText="true" maxWidth="318"/>
