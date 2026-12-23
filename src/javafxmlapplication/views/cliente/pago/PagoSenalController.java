@@ -6,10 +6,13 @@ import javafx.fxml.FXML;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafxmlapplication.shared.model.DepositPolicy;
 import javafxmlapplication.shared.service.BookingRequest;
@@ -35,6 +38,7 @@ public class PagoSenalController {
     @FXML private TextField cvvField;
     @FXML private CheckBox acceptCheck;
     @FXML private Label errorLabel;
+    @FXML private HBox flowSteps;
     @FXML private Button payButton;
 
     private final PaymentService payments = new PaymentService();
@@ -43,9 +47,24 @@ public class PagoSenalController {
 
     @FXML
     private void initialize() {
+        flowSteps.getChildren().setAll(ClienteSession.flowStepper(2, "Datos", "Señal", "Confirmación").getChildren());
         // El recuadro de error solo ocupa sitio cuando hay un mensaje.
         errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
         errorLabel.managedProperty().bind(errorLabel.visibleProperty());
+        cardNumberField.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,19}") ? change : null));
+        expiryField.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,2}(/\\d{0,2})?") ? change : null));
+        cvvField.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,4}") ? change : null));
+        validarAlSalir(cardNumberField, () -> payments.cardError(cardNumberField.getText(),
+                "titular", "12/99", "123", ClienteSession.DATA.now().toLocalDate()));
+        validarAlSalir(holderField, () -> holderField.getText() == null || holderField.getText().isBlank()
+                ? "Escribe el nombre del titular tal y como aparece en la tarjeta." : null);
+        validarAlSalir(expiryField, () -> payments.cardError("4111111111111111", "titular",
+                expiryField.getText(), "123", ClienteSession.DATA.now().toLocalDate()));
+        validarAlSalir(cvvField, () -> payments.cardError("4111111111111111", "titular",
+                "12/99", cvvField.getText(), ClienteSession.DATA.now().toLocalDate()));
         BookingRequest req = ClienteSession.pending;
         try {
             policy = ClienteSession.DATA.snapshot().policy;
@@ -94,6 +113,15 @@ public class PagoSenalController {
                     expiryField.getText(), cvvField.getText(), ClienteSession.DATA.now().toLocalDate());
             errorLabel.setText(error == null ? "" : error);
             if (error != null) {
+                if (error.startsWith("El número de tarjeta")) {
+                    cardNumberField.requestFocus();
+                } else if (error.startsWith("Escribe el nombre del titular")) {
+                    holderField.requestFocus();
+                } else if (error.startsWith("La caducidad")) {
+                    expiryField.requestFocus();
+                } else {
+                    cvvField.requestFocus();
+                }
                 return;
             }
             receipt = payments.payWithCard(total, cardNumberField.getText(), holderField.getText());
@@ -115,5 +143,23 @@ public class PagoSenalController {
         } else {
             ClienteSession.show(backButton, ClienteSession.RESERVA);
         }
+    }
+
+    private void validarAlSalir(Control campo, java.util.function.Supplier<String> validar) {
+        final String[] ultimoErrorDelCampo = {null};
+        campo.focusedProperty().addListener((observable, teniaFoco, tieneFoco) -> {
+            if (tieneFoco) return;
+            String error = validar.get();
+            campo.getStyleClass().remove("field-error");
+            if (error != null) {
+                campo.getStyleClass().add("field-error");
+                ultimoErrorDelCampo[0] = error;
+                errorLabel.setText(error);
+            } else if (ultimoErrorDelCampo[0] != null
+                    && ultimoErrorDelCampo[0].equals(errorLabel.getText())) {
+                errorLabel.setText("");
+                ultimoErrorDelCampo[0] = null;
+            }
+        });
     }
 }

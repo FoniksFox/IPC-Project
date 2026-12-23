@@ -45,10 +45,11 @@ public final class ReservaFlow {
             }
             ClienteSession.info(owner, "Reserva confirmada",
                     "Tu reserva está confirmada.\n\n"
-                    + "Código de reserva: " + saved.getCode() + "\n"
-                    + ClienteSession.longDate(saved.getDate()) + " a las " + saved.getTime() + ", "
-                    + saved.getPartySize() + " personas.\n\n"
-                    + "Te hemos enviado la confirmación por SMS y te recordaremos la reserva el mismo día.");
+                     + "Código de reserva: " + saved.getCode() + "\n"
+                     + ClienteSession.longDate(saved.getDate()) + " a las " + saved.getTime() + ", "
+                     + saved.getPartySize() + " personas.\n\n"
+                     + "Si necesitas cambiarla, desde Inicio pulsa «Mis reservas» y después «Modificar».\n\n"
+                     + "Te hemos enviado la confirmación por SMS y te recordaremos la reserva el mismo día.");
             ClienteSession.clearBooking();
             return true;
         } catch (NoTableAvailableException e) {

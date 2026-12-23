@@ -30,10 +30,12 @@
         </StackPane>
     </top>
     <center>
-        <VBox spacing="10">
+        <VBox spacing="12">
             <padding><Insets top="16" right="22" bottom="20" left="22"/></padding>
 
             <Label text="Datos de reserva" styleClass="section-title"/>
+            <HBox fx:id="flowSteps" styleClass="flow-stepper"/>
+            <Label fx:id="flowHint" styleClass="flow-note" wrapText="true" maxWidth="Infinity"/>
             <GridPane hgap="14" vgap="6">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="50"/>
@@ -48,11 +50,11 @@
 
                 <HBox spacing="10" GridPane.rowIndex="2" GridPane.columnIndex="0">
                     <GridPane.margin><Insets top="18"/></GridPane.margin>
-                    <VBox spacing="6">
+                    <VBox spacing="8">
                         <Label text="Hora" styleClass="field-label"/>
                         <ComboBox fx:id="hourCombo" prefWidth="82"/>
                     </VBox>
-                    <VBox spacing="6">
+                    <VBox spacing="8">
                         <Label text="Minutos" styleClass="field-label"/>
                         <ComboBox fx:id="minuteCombo" prefWidth="82"/>
                     </VBox>
@@ -67,13 +69,13 @@
                     <RadioButton fx:id="anyRadio" text="Cualquiera" toggleGroup="$zoneGroup"/>
                 </VBox>
             </GridPane>
-            <Label fx:id="hoursHint" styleClass="hint-label" wrapText="true"/>
+            <Label fx:id="hoursHint" styleClass="hint-label" wrapText="true" maxWidth="Infinity"/>
 
             <Label text="Datos de contacto" styleClass="section-title">
                 <VBox.margin><Insets top="14"/></VBox.margin>
             </Label>
             <!-- Cada etiqueta va encima de su campo, como en «Datos de reserva». -->
-            <VBox spacing="6">
+            <VBox spacing="8">
                 <Label text="Nombre" styleClass="field-label"/>
                 <TextField fx:id="nameField" promptText="Nombre y apellidos"/>
                 <Label text="Correo" styleClass="field-label">
@@ -86,7 +88,8 @@
                 <TextField fx:id="phoneField" promptText="9 cifras. Ejemplo: 612345678"/>
             </VBox>
 
-            <Label fx:id="depositLabel" wrapText="true" visible="false" managed="false"/>
+            <Label fx:id="depositLabel" styleClass="frame" wrapText="true" maxWidth="Infinity"
+                   visible="false" managed="false"/>
             <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>
             <Pane VBox.vgrow="ALWAYS"/>
 

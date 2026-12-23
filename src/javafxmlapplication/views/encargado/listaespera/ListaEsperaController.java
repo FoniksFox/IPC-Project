@@ -262,7 +262,7 @@ public class ListaEsperaController {
         resumen.setText(lista.size() + (lista.size() == 1 ? " solicitud" : " solicitudes") + " en espera");
 
         estadoBarra.setText((motivo == null ? "" : motivo + " · ")
-                + "Hora: " + foto.now.toLocalDate().format(Pantallas.FECHA) + " " + foto.now.toLocalTime());
+                + foto.now.toLocalDate().format(Pantallas.FECHA) + " " + foto.now.toLocalTime());
     }
 
     @FXML

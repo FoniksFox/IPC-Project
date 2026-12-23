@@ -11,17 +11,20 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import javafxmlapplication.shared.model.DiningZone;
+import javafxmlapplication.shared.model.DepositPolicy;
 import javafxmlapplication.shared.model.Reservation;
 import javafxmlapplication.shared.model.Shift;
 import javafxmlapplication.shared.service.AvailabilityService;
@@ -55,6 +58,8 @@ public class ReservaClienteController {
     @FXML private RadioButton exteriorRadio;
     @FXML private RadioButton anyRadio;
     @FXML private Label hoursHint;
+    @FXML private HBox flowSteps;
+    @FXML private Label flowHint;
     @FXML private TextField nameField;
     @FXML private TextField emailField;
     @FXML private TextField phoneField;
@@ -67,12 +72,30 @@ public class ReservaClienteController {
     private final AvailabilityService availability = new AvailabilityService();
     private List<LocalTime> times = new ArrayList<>();
     private Reservation editing;
+    private DepositPolicy depositPolicy = new DepositPolicy();
 
     @FXML
     private void initialize() {
         // El recuadro de error solo ocupa sitio cuando hay un mensaje.
         errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
         errorLabel.managedProperty().bind(errorLabel.visibleProperty());
+        partyField.setTextFormatter(new TextFormatter<String>(change
+                -> change.getControlNewText().matches("\\d{0,2}") ? change : null));
+        validarAlSalir(partyField, () -> ClientValidation.partyError(partyField.getText()));
+        validarAlSalir(datePicker, () -> datePicker.getValue() == null
+                ? "Elige la fecha de la reserva en el calendario." : null);
+        validarAlSalir(hourCombo, () -> selectedTime() == null
+                ? "Elige la hora y los minutos de la reserva." : null);
+        validarAlSalir(nameField, () -> ClientValidation.nameError(nameField.getText()));
+        validarAlSalir(emailField, () -> ClientValidation.emailError(emailField.getText()));
+        validarAlSalir(phoneField, () -> ClientValidation.phoneError(phoneField.getText()));
+        partyField.textProperty().addListener((o, a, b) -> actualizarIndicacionFlujo());
+        try {
+            depositPolicy = ClienteSession.DATA.snapshot().policy;
+        } catch (IOException ignored) {
+            // Se muestra la indicación genérica hasta que se puedan leer las condiciones.
+        }
+        actualizarIndicacionFlujo();
         hourCombo.setButtonCell(comboCell(h -> String.format("%02d", h)));
         hourCombo.setCellFactory(list -> comboCell(h -> String.format("%02d", h)));
         minuteCombo.setButtonCell(comboCell(m -> m));
@@ -164,6 +187,31 @@ public class ReservaClienteController {
         refreshMinutes();
         if (keepMinute != null && minuteCombo.getItems().contains(keepMinute)) {
             minuteCombo.setValue(keepMinute);
+        }
+    }
+
+    private void actualizarIndicacionFlujo() {
+        if (flowHint == null) return;
+        if (editing != null) {
+            flowSteps.setVisible(false);
+            flowSteps.setManaged(false);
+            flowHint.setVisible(false);
+            flowHint.setManaged(false);
+            return;
+        }
+        flowSteps.setVisible(true);
+        flowSteps.setManaged(true);
+        Integer personas = ClientValidation.parseParty(partyField.getText());
+        if (personas == null || personas < 1 || personas > ClientValidation.MAX_PARTY) {
+            flowSteps.getChildren().setAll(ClienteSession.flowStepper(1, "Datos", "Confirmación").getChildren());
+            flowHint.setText("Si el tamaño del grupo requiere señal, se añadirá antes de confirmar.");
+        } else if (depositPolicy.requiresDeposit(personas)) {
+            flowSteps.getChildren().setAll(ClienteSession.flowStepper(1, "Datos", "Señal", "Confirmación").getChildren());
+            flowHint.setText("Para " + personas + " personas se solicitará una señal de "
+                    + ClienteSession.euros(depositPolicy.depositFor(personas)) + ".");
+        } else {
+            flowSteps.getChildren().setAll(ClienteSession.flowStepper(1, "Datos", "Confirmación").getChildren());
+            flowHint.setText("Este grupo no requiere señal.");
         }
     }
 
@@ -260,6 +308,42 @@ public class ReservaClienteController {
         return req;
     }
 
+    private void enfocarPrimerCampoInvalido(boolean conContacto) {
+        if (ClientValidation.partyError(partyField.getText()) != null) {
+            partyField.requestFocus();
+        } else if (datePicker.getValue() == null) {
+            datePicker.requestFocus();
+        } else if (selectedTime() == null) {
+            hourCombo.requestFocus();
+        } else if (conContacto && ClientValidation.nameError(nameField.getText()) != null) {
+            nameField.requestFocus();
+        } else if (conContacto && ClientValidation.emailError(emailField.getText()) != null) {
+            emailField.requestFocus();
+        } else if (conContacto && ClientValidation.phoneError(phoneField.getText()) != null) {
+            phoneField.requestFocus();
+        } else {
+            hourCombo.requestFocus();
+        }
+    }
+
+    private void validarAlSalir(Control campo, java.util.function.Supplier<String> validar) {
+        final String[] ultimoErrorDelCampo = {null};
+        campo.focusedProperty().addListener((observable, teniaFoco, tieneFoco) -> {
+            if (tieneFoco) return;
+            String error = validar.get();
+            campo.getStyleClass().remove("field-error");
+            if (error != null) {
+                campo.getStyleClass().add("field-error");
+                ultimoErrorDelCampo[0] = error;
+                errorLabel.setText(error);
+            } else if (ultimoErrorDelCampo[0] != null
+                    && ultimoErrorDelCampo[0].equals(errorLabel.getText())) {
+                errorLabel.setText("");
+                ultimoErrorDelCampo[0] = null;
+            }
+        });
+    }
+
     @FXML
     private void onCrear(ActionEvent event) {
         String error = formError(true);
@@ -272,6 +356,7 @@ public class ReservaClienteController {
         }
         errorLabel.setText(error == null ? "" : error);
         if (error != null) {
+            enfocarPrimerCampoInvalido(true);
             return;
         }
         BookingRequest req = buildRequest();
@@ -342,6 +427,7 @@ public class ReservaClienteController {
             return;
         }
         titleLabel.setText("Mi reserva");
+        actualizarIndicacionFlujo();
         createBox.setVisible(false);
         createBox.setManaged(false);
         editBox.setVisible(true);
@@ -396,6 +482,7 @@ public class ReservaClienteController {
         }
         errorLabel.setText(error == null ? "" : error);
         if (error != null) {
+            enfocarPrimerCampoInvalido(false);
             return;
         }
         int party = ClientValidation.parseParty(partyField.getText());

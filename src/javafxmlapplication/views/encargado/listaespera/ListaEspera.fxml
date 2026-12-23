@@ -37,6 +37,11 @@
                 <Pane HBox.hgrow="ALWAYS" />
                 <Label fx:id="resumen" styleClass="summary" />
             </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="8" styleClass="waitlist-legend">
+                <Label styleClass="legend-swatch"/>
+                <Label text="Cabe: * y fila verde indican que ahora hay una mesa libre compatible con las personas y zona solicitadas."
+                       styleClass="hint" wrapText="true"/>
+            </HBox>
         </VBox>
     </top>
     <center>

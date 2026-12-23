@@ -259,6 +259,41 @@
     -fx-padding: 7 10 7 10;
 }
 
+/* Diálogos JavaFX del encargado: misma paleta que las ventanas de la aplicación. */
+.dialog-pane.app-dialog {
+    -fx-background-color: -fx-surface;
+    -fx-padding: 0;
+}
+
+.dialog-pane.app-dialog > .header-panel {
+    -fx-background-color: -fx-brand-dark;
+    -fx-padding: 12 16 12 16;
+}
+
+.dialog-pane.app-dialog > .header-panel .label {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane.app-dialog > .content.label {
+    -fx-padding: 16 16 10 16;
+    -fx-text-fill: -fx-ink;
+    -fx-font-size: 13px;
+    -fx-wrap-text: true;
+}
+
+.dialog-pane.app-dialog > .button-bar > .container {
+    -fx-padding: 8 16 14 16;
+}
+
+.dialog-pane.app-dialog .button:default {
+    -fx-background-color: -fx-brand;
+    -fx-border-color: -fx-brand;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
 .primary-button {
     -fx-background-color: -fx-brand;
     -fx-border-color: -fx-brand;
@@ -291,6 +326,62 @@
 .field-error:focused {
     -fx-border-color: -fx-danger;
     -fx-border-width: 1.5px;
+}
+
+.flow-stepper {
+    -fx-alignment: center-left;
+    -fx-padding: 3 0 2 0;
+}
+
+.step-item {
+    -fx-alignment: center-left;
+}
+
+.step-dot {
+    -fx-min-width: 23px;
+    -fx-pref-width: 23px;
+    -fx-min-height: 23px;
+    -fx-pref-height: 23px;
+    -fx-alignment: center;
+    -fx-background-color: -fx-surface;
+    -fx-border-color: -fx-border-strong;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-text-fill: -fx-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.step-current .step-dot {
+    -fx-background-color: -fx-brand;
+    -fx-border-color: -fx-brand;
+    -fx-text-fill: white;
+}
+
+.step-complete .step-dot {
+    -fx-background-color: -fx-success-soft;
+    -fx-border-color: -fx-success-border;
+    -fx-text-fill: -fx-success;
+}
+
+.step-name {
+    -fx-font-size: 11px;
+    -fx-text-fill: -fx-muted;
+}
+
+.step-current .step-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+
+.step-connector {
+    -fx-font-size: 18px;
+    -fx-text-fill: -fx-muted;
+}
+
+.flow-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -fx-muted;
 }
 
 .error-text,

@@ -4,6 +4,14 @@
     -fx-background-color: -fx-app-bg;
 }
 
+.config-scroll,
+.config-scroll > .viewport {
+    -fx-background-color: -fx-app-bg;
+}
+.config-scroll {
+    -fx-border-color: transparent;
+}
+
 .config-tabs {
     -fx-background-color: -fx-surface;
     -fx-border-color: transparent transparent -fx-border transparent;
@@ -33,6 +41,48 @@
     -fx-font-weight: bold;
     -fx-text-fill: -fx-brand-dark;
 }
+.form-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+.form-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: -fx-muted;
+}
+.form-error {
+    -fx-padding: 9 11 9 11;
+    -fx-min-height: 46px;
+    -fx-background-color: -fx-danger-soft;
+    -fx-border-color: -fx-danger-border;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-text-fill: -fx-danger;
+}
+.dialog-pane.config-dialog .scroll-pane,
+.dialog-pane.config-dialog .scroll-pane > .viewport {
+    -fx-background-color: -fx-surface;
+}
+.dialog-pane.config-dialog .scroll-pane {
+    -fx-padding: 0 4 0 0;
+    -fx-border-color: transparent;
+}
+.dialog-pane.config-dialog {
+    -fx-background-color: -fx-surface;
+    -fx-padding: 8px;
+}
+.dialog-pane.config-dialog > .header-panel {
+    -fx-background-color: -fx-surface;
+    -fx-padding: 8 12 4 12;
+}
+.dialog-pane.config-dialog > .header-panel .label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+.dialog-pane.config-dialog > .content {
+    -fx-padding: 8 12 12 12;
+}
 .zone-heading {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
@@ -58,6 +108,34 @@
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
     -fx-alignment: top-left;
+}
+.table-detail-scroll,
+.table-detail-scroll > .viewport {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: transparent;
+}
+.table-detail-text {
+    -fx-text-fill: -fx-ink;
+    -fx-wrap-text: true;
+}
+.table-detail-heading {
+    -fx-padding: 6 0 0 0;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-brand-dark;
+}
+.table-reservation-button {
+    -fx-alignment: center-left;
+    -fx-padding: 7 8 7 8;
+    -fx-background-color: -fx-surface-soft;
+    -fx-border-color: -fx-border;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-alignment: left;
+    -fx-wrap-text: true;
+}
+.table-reservation-button:hover {
+    -fx-background-color: -fx-brand-soft;
+    -fx-border-color: -fx-brand;
 }
 .hint {
     -fx-text-fill: -fx-muted;
@@ -159,7 +237,7 @@
 }
 
 .policy-banner {
-    -fx-max-width: 780px;
+    -fx-max-width: 524px;
     -fx-padding: 14;
     -fx-border-color: -fx-border;
     -fx-border-radius: 10px;
@@ -167,10 +245,10 @@
     -fx-background-radius: 10px;
 }
 .policy-fields {
-    -fx-padding: 24 0 16 0;
+    -fx-padding: 20 0 8 0;
 }
 .policy-footer {
-    -fx-padding: 8 0 0 0;
+    -fx-padding: 0;
 }
 .signal-feedback {
     -fx-padding: 8 10 8 10;

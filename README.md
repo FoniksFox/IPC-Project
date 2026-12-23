@@ -42,7 +42,7 @@ Los datos actuales son ficticios y están preparados para probar un restaurante 
 
 ## Parte 1: Aplicación del cliente
 
-Pantallas en `views/cliente/` (`inicio/`, `reserva/`, `pago/`, `misreservas/` y `dialogos/`). La parte cliente se abre en una ventana con tamaño de móvil (390 × 844).
+Pantallas en `views/cliente/` (`inicio/`, `reserva/`, `pago/`, `misreservas/` y `dialogos/`). La parte cliente se abre en una ventana con tamaño de móvil (430 × 844).
 
 **Cómo probarla:** elige «Cliente» en la pantalla inicial. Para «Mis reservas» se puede usar un cliente de los datos de ejemplo, por ejemplo el teléfono `612345001`; el SMS es simulado y la ventana muestra el código que habría llegado.
 

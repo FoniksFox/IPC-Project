@@ -117,6 +117,9 @@ public final class Pantallas {
         a.setHeaderText(cabecera);
         a.getDialogPane().setMinWidth(500);
         a.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        a.getDialogPane().getStylesheets().add(Pantallas.class
+                .getResource("/javafxmlapplication/shared/ui/styles/common.css").toExternalForm());
+        a.getDialogPane().getStyleClass().add("app-dialog");
         a.setResizable(true);
         return a;
     }

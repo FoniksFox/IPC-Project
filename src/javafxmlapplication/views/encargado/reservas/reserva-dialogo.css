@@ -1,5 +1,12 @@
 @import url("reservas.css");
 
+.dialog-scroll,
+.dialog-scroll > .viewport {
+    -fx-background-color: -fx-surface;
+}
+.dialog-scroll {
+    -fx-border-color: transparent;
+}
 .dialog-root {
     -fx-background-color: -fx-surface;
     -fx-padding: 22 24 20 24;

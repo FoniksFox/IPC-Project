@@ -115,6 +115,11 @@
 }
 
 /* Panel derecho */
+.side-panel-scroll,
+.side-panel-scroll > .viewport {
+    -fx-background-color: -fx-surface;
+    -fx-border-color: transparent;
+}
 .side-panel {
     -fx-background-color: -fx-surface;
     -fx-border-color: transparent transparent transparent -fx-border;
