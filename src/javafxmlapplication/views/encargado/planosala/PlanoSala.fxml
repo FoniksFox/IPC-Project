@@ -74,7 +74,9 @@
     </center>
 
     <right>
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+        <!-- fitToHeight: el panel ocupa el alto de la ventana; la lista se encoge y los botones siempre se ven.
+             La barra solo aparece si la ventana es más baja que el mínimo del panel. -->
+        <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
                     minWidth="378" prefWidth="378" maxWidth="378" styleClass="side-panel-scroll">
         <content>
         <VBox styleClass="side-panel" minWidth="360" prefWidth="360" maxWidth="360" spacing="8">
@@ -91,11 +93,11 @@
 
             <!-- Detalle de mesa -->
             <Label text="Detalle de mesa" styleClass="panel-title"/>
-            <VBox fx:id="detailArea" minHeight="300" prefHeight="300" maxHeight="300">
+            <VBox fx:id="detailArea" minHeight="320" prefHeight="320" maxHeight="320">
                 <Label fx:id="sideHint" text="Selecciona una mesa del plano para ver su detalle." wrapText="true" styleClass="hint"/>
                 <VBox fx:id="detailBox" spacing="4" visible="false" managed="false" VBox.vgrow="ALWAYS">
                     <Label fx:id="detailTitle" styleClass="detail-title"/>
-                    <Label fx:id="detailInfo" wrapText="true" minHeight="72" prefHeight="72" maxHeight="72" alignment="TOP_LEFT"/>
+                    <Label fx:id="detailInfo" wrapText="true" minHeight="92" prefHeight="92" maxHeight="92" alignment="TOP_LEFT"/>
                     <!-- Recuadro de la reserva con alto fijo: si el texto es largo, se desplaza dentro -->
                     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="130" prefHeight="130" maxHeight="130"
                                 styleClass="detail-scroll">
