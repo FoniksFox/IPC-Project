@@ -428,15 +428,19 @@ public class PlanoSalaController {
         String letter = activa ? state.letter : "–";
         text.append(table.getDisplayId()).append("   ").append(letter).append('\n')
             .append(table.getCapacity()).append(" pers.");
+        // Todas las mesas tienen el mismo texto (código, estado y aforo). Quién la tiene reservada se ve en
+        // «Detalle de mesa» y en la ayuda al pasar el ratón, para no cortar nombres ni mezclar tamaños.
+        StringBuilder tip = new StringBuilder("Mesa " + table.getDisplayId() + " · ");
         if (!activa) {
-            text.append(table.isActive() ? "\nUnida en otra configuración" : "\nInactiva");
+            tip.append(table.isActive() ? "Unida en otra configuración" : "Inactiva");
         } else {
+            tip.append(state.label);
             List<Reservation> own = reservationsOfTable(table);
             if (!own.isEmpty()) {
                 Reservation r = own.get(0);
-                text.append('\n').append(r.getCustomerName()).append(" ").append(r.getTime());
+                tip.append(" · ").append(r.getCustomerName()).append(" ").append(r.getTime());
                 if (tableIdsOf(r).size() > 1) {
-                    text.append("\nUnida (").append(tableIdsOf(r).stream()
+                    tip.append(" · unida (").append(tableIdsOf(r).stream()
                             .map(id -> findTable(id) == null ? id : findTable(id).getDisplayId())
                             .collect(Collectors.joining(" + "))).append(")");
                 }
@@ -470,7 +474,7 @@ public class PlanoSalaController {
             tile.getStyleClass().add("table-selected");
         }
         tile.setText(text.toString());
-        tile.setTooltip(new Tooltip("Mesa " + table.getId() + " · " + state.label));
+        tile.setTooltip(new Tooltip(tip.toString()));
         tile.setOnAction(e -> {
             if (choosingFor != null) {
                 chooseTable(table);
